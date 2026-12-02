@@ -20,6 +20,7 @@ from .user_purchase import (
     confirm_buy_callback,
     get_code_callback,
     purchase_receipt_privacy_callback,
+    schedule_pending_purchase_receipts,
 )
 from .user_deposit import (
     deposit_handler,
@@ -48,6 +49,7 @@ __all__ = [
     "confirm_buy_callback",
     "get_code_callback",
     "purchase_receipt_privacy_callback",
+    "schedule_pending_purchase_receipts",
     "deposit_handler",
     "deposit_check_handler",
     "cancel_deposit_callback",
