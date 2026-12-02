@@ -1,17 +1,171 @@
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import ContextTypes
 import html
+import logging
+from datetime import datetime, timedelta, timezone
+
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import ContextTypes, JobQueue
 
 import database as db
 from helpers import main_menu_keyboard, paginated_keyboard
 from countries import get_country_name
 from spider_api import SpiderAPI
-from config import SPIDER_API_KEY
+from config import LOG_CHANNEL, SPIDER_API_KEY
 from handlers.user.user_core import ensure_subscribed, _get_lang
 from handlers.admin.admin_core import is_admin
 import strings as s
 
 spider = SpiderAPI(SPIDER_API_KEY)
+logger = logging.getLogger(__name__)
+
+
+def _remove_receipt_timeout(job_queue: JobQueue, purchase_id: int) -> None:
+    for job in job_queue.get_jobs_by_name(f"purchase_receipt_timeout_{purchase_id}"):
+        job.schedule_removal()
+
+
+def _schedule_receipt_timeout(
+    job_queue: JobQueue, purchase_id: int, user_id: int, delay_seconds: float
+) -> None:
+    _remove_receipt_timeout(job_queue, purchase_id)
+    job_queue.run_once(
+        _receipt_timeout_job,
+        when=timedelta(seconds=max(delay_seconds, 0)),
+        data={"purchase_id": purchase_id, "user_id": user_id},
+        name=f"purchase_receipt_timeout_{purchase_id}",
+    )
+
+
+async def schedule_pending_purchase_receipts(job_queue: JobQueue) -> None:
+    for pending in await db.get_pending_purchase_receipts():
+        deadline = pending["receipt_deadline"]
+        remaining = max(
+            (deadline - datetime.now(timezone.utc)).total_seconds(),
+            0,
+        )
+        _schedule_receipt_timeout(
+            job_queue,
+            pending["id"],
+            pending["user_id"],
+            remaining,
+        )
+
+
+async def _prompt_receipt_privacy(
+    context: ContextTypes.DEFAULT_TYPE, purchase_id: int, user_id: int
+) -> None:
+    if not LOG_CHANNEL:
+        return
+
+    deadline = await db.start_purchase_receipt_prompt(purchase_id, user_id)
+    if deadline is None:
+        return
+
+    remaining = max(
+        (deadline - datetime.now(timezone.utc)).total_seconds(),
+        0,
+    )
+    _schedule_receipt_timeout(
+        context.job_queue, purchase_id, user_id, remaining
+    )
+    keyboard = InlineKeyboardMarkup([[
+        InlineKeyboardButton(
+            "🔒 Maxfiy",
+            callback_data=f"purchase_receipt_private_{purchase_id}",
+        ),
+        InlineKeyboardButton(
+            "🌐 Oshkora",
+            callback_data=f"purchase_receipt_public_{purchase_id}",
+        ),
+    ]])
+    try:
+        await context.bot.send_message(
+            chat_id=user_id,
+            text=(
+                "Sotib olingan raqam haqidagi ma'lumot ommaviy kanalga "
+                "maxfiy yuborilsinmi yoki oshkora?\n\n"
+                "5 daqiqa ichida javob bermasangiz, maxfiy yuboriladi."
+            ),
+            reply_markup=keyboard,
+        )
+    except Exception:
+        await db.reset_purchase_receipt_prompt(purchase_id)
+        _remove_receipt_timeout(context.job_queue, purchase_id)
+        logger.exception(
+            "Could not ask user %s for purchase %s receipt privacy",
+            user_id,
+            purchase_id,
+        )
+
+
+async def _publish_purchase_receipt(
+    context: ContextTypes.DEFAULT_TYPE,
+    purchase_id: int,
+    user_id: int,
+    public: bool,
+    expired_only: bool = False,
+) -> bool:
+    purchase = await db.claim_purchase_receipt(
+        purchase_id, user_id, expired_only=expired_only
+    )
+    if purchase is None:
+        return False
+
+    try:
+        customer = "Anonim"
+        if public:
+            user = await db.get_user(user_id)
+            username = (user or {}).get("username")
+            display_name = (
+                f"@{username}"
+                if username
+                else (user or {}).get("full_name") or "Foydalanuvchi"
+            )
+            link = (
+                f"https://t.me/{username}"
+                if username
+                else f"tg://user?id={user_id}"
+            )
+            customer = (
+                f'<a href="{html.escape(link, quote=True)}">'
+                f"{html.escape(display_name)}</a>"
+            )
+
+        log_text = (
+            f"🛒 <b>Yangi xarid!</b>\n\n"
+            f"👤 Xaridor: {customer}\n"
+            f"🌍 Davlat: {html.escape(purchase['country_name'])}\n"
+            f"📱 Raqam: <code>{html.escape(purchase['number'][:-4])}****</code>\n"
+            f"💵 Narxi: {int(purchase['price']):,} so'm\n\n"
+            f"🤖Bot havolasi:\n"
+            f"@tgraqamchi_bot"
+        )
+        await context.bot.send_message(
+            chat_id=LOG_CHANNEL,
+            text=log_text,
+            parse_mode="HTML",
+        )
+    except Exception:
+        await db.release_purchase_receipt(purchase_id)
+        logger.exception(
+            "Could not publish purchase receipt %s to the public channel",
+            purchase_id,
+        )
+        return False
+
+    await db.finish_purchase_receipt(purchase_id)
+    _remove_receipt_timeout(context.job_queue, purchase_id)
+    return True
+
+
+async def _receipt_timeout_job(context: ContextTypes.DEFAULT_TYPE) -> None:
+    data = context.job.data
+    await _publish_purchase_receipt(
+        context,
+        data["purchase_id"],
+        data["user_id"],
+        public=False,
+        expired_only=True,
+    )
 
 
 async def _load_country_items() -> list[tuple[str, str, float]]:
@@ -287,26 +441,6 @@ async def confirm_buy_callback(update: Update, context: ContextTypes.DEFAULT_TYP
         number=number, hash_code=hash_code, price=price, original_price=original_price
     )
 
-    from config import LOG_CHANNEL
-    if LOG_CHANNEL:
-        try:
-            log_text = (
-                f"🛒 <b>Yangi xarid!</b>\n\n"
-                f"👤 Xaridor: <a href='tg://user?id={user_id}'>{html.escape(query.from_user.first_name)}</a> (<code>{user_id}</code>)\n"
-                f"🌍 Davlat: {country_name}\n"
-                f"📱 Raqam: <code>{number[:-4]}****</code>\n"
-                f"💵 Narxi: {int(price):,} so'm\n\n"
-                f"🤖Bot havolasi:\n"
-                f"@tgraqamchi_bot"
-            )
-            await context.bot.send_message(
-                chat_id=LOG_CHANNEL,
-                text=log_text,
-                parse_mode="HTML",
-            )
-        except Exception:
-            pass
-
     u_record = await db.get_user(user_id)
     new_balance = u_record["balance"] if u_record else 0
 
@@ -336,6 +470,10 @@ async def get_code_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await query.answer(s.PURCHASE_NOT_FOUND.get(lang, s.PURCHASE_NOT_FOUND["uz"]), show_alert=True)
         return
 
+    if purchase["user_id"] != user_id:
+        await query.answer("Bu xarid sizga tegishli emas.", show_alert=True)
+        return
+
     if purchase["status"] == "completed" and purchase["code"]:
         password_val = purchase['password'] or ('Mavjud emas' if lang == 'uz' else ('Not available' if lang == 'en' else 'Нет'))
         text = s.CODE_ALREADY.get(lang, s.CODE_ALREADY["uz"]).format(
@@ -345,6 +483,7 @@ async def get_code_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             password=password_val
         )
         await query.message.edit_text(text, parse_mode="HTML")
+        await _prompt_receipt_privacy(context, purchase_id, user_id)
         return
 
     result = await spider.get_code(purchase["hash_code"])
@@ -383,3 +522,27 @@ async def get_code_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         password=password_val
     )
     await query.message.edit_text(text, parse_mode="HTML")
+    await _prompt_receipt_privacy(context, purchase_id, user_id)
+
+
+async def purchase_receipt_privacy_callback(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> None:
+    query = update.callback_query
+    _, _, choice, purchase_id_value = query.data.split("_", maxsplit=3)
+    purchase_id = int(purchase_id_value)
+    public = choice == "public"
+
+    await query.answer()
+    published = await _publish_purchase_receipt(
+        context,
+        purchase_id,
+        query.from_user.id,
+        public=public,
+    )
+    if published:
+        await query.message.edit_text("✅ Tanlovingiz qabul qilindi. Chek kanalga yuborildi.")
+    else:
+        await query.message.edit_text(
+            "Bu tanlov muddati tugagan yoki chek avval yuborilgan."
+        )

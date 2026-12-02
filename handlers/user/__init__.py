@@ -18,7 +18,8 @@ from .user_purchase import (
     top_10_countries_handler,
     cancel_buy_callback,
     confirm_buy_callback,
-    get_code_callback
+    get_code_callback,
+    purchase_receipt_privacy_callback,
 )
 from .user_deposit import (
     deposit_handler,
@@ -46,6 +47,7 @@ __all__ = [
     "cancel_buy_callback",
     "confirm_buy_callback",
     "get_code_callback",
+    "purchase_receipt_privacy_callback",
     "deposit_handler",
     "deposit_check_handler",
     "cancel_deposit_callback",

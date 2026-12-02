@@ -43,6 +43,8 @@ from handlers.user import (
     cancel_buy_callback,
     confirm_buy_callback,
     get_code_callback,
+    purchase_receipt_privacy_callback,
+    schedule_pending_purchase_receipts,
     cancel_deposit_callback,
     start_deposit_callback,
     deposit_check_handler,
@@ -373,6 +375,7 @@ async def daily_country_price_sync_job(context: ContextTypes.DEFAULT_TYPE):
 async def post_init(application: Application):
     await db.init_db()
     logger.info("✅ Ma'lumotlar bazasi ishga tushdi")
+    await schedule_pending_purchase_receipts(application.job_queue)
 
     t = time(hour=23, minute=59, tzinfo=ZoneInfo("Asia/Tashkent"))
     application.job_queue.run_daily(daily_backup_job, time=t)
@@ -483,6 +486,10 @@ def main():
     app.add_handler(CallbackQueryHandler(cancel_buy_callback, pattern="^cancel_buy$"))
     app.add_handler(CallbackQueryHandler(confirm_buy_callback, pattern="^confirm_buy$"))
     app.add_handler(CallbackQueryHandler(get_code_callback, pattern=r"^get_code_"))
+    app.add_handler(CallbackQueryHandler(
+        purchase_receipt_privacy_callback,
+        pattern=r"^purchase_receipt_(private|public)_\d+$",
+    ))
     app.add_handler(CallbackQueryHandler(cancel_deposit_callback, pattern="^cancel_deposit$"))
     app.add_handler(CallbackQueryHandler(start_deposit_callback, pattern="^start_deposit$"))
     app.add_handler(CallbackQueryHandler(user_promo_handler, pattern="^start_promo$"))

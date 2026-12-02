@@ -94,6 +94,7 @@ Ma'lumotlar bazasi birinchi ishga tushishda avtomatik yaratiladi.
 Admin paneli admin foydalanuvchiga asosiy menyuda ko'rsatiladigan **Admin Panel** tugmasi orqali ochiladi.
 **Referral statistika** tugmasi tasdiqlangan referral'lar umumiy soni va eng ko'p odam taklif qilgan Top 10 foydalanuvchini ko'rsatadi. Yangi referral faqat majburiy kanallar obunasi tekshirilgandan keyin hisoblanadi.
 Davlatlarning admin bo'limida ko'rinadigan asl narxlari har kuni Toshkent vaqti bilan 00:01 da API'dan sinxronlanadi; saqlangan asl narxi o'zgargan davlatlargina eski/yangi narxlari bilan adminlarga yuboriladi.
+Sotib olingan raqam bo'yicha kanal cheki SMS kodi kelgach yuboriladi. Foydalanuvchi maxfiy yoki oshkora ko'rinishni tanlaydi; 5 daqiqada tanlov bo'lmasa, chek anonim yuboriladi.
 
 ## Ma'lumotlar va zaxira
 

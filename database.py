@@ -5,6 +5,7 @@ import logging
 import os
 import sqlite3
 from contextlib import asynccontextmanager
+from datetime import datetime
 from typing import Any, AsyncGenerator
 
 from psycopg import AsyncConnection
@@ -116,7 +117,9 @@ async def _initialize_database() -> None:
                 bought_at      TEXT DEFAULT (
                     to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
                 ),
-                original_price DOUBLE PRECISION DEFAULT 0.0
+                original_price DOUBLE PRECISION DEFAULT 0.0,
+                receipt_status TEXT NOT NULL DEFAULT 'not_requested',
+                receipt_deadline TIMESTAMPTZ
             )
         """)
         await db.execute("""
@@ -182,6 +185,14 @@ async def _initialize_database() -> None:
         await db.execute(
             "ALTER TABLE purchases ADD COLUMN IF NOT EXISTS "
             "original_price DOUBLE PRECISION DEFAULT 0.0"
+        )
+        await db.execute(
+            "ALTER TABLE purchases ADD COLUMN IF NOT EXISTS "
+            "receipt_status TEXT NOT NULL DEFAULT 'not_requested'"
+        )
+        await db.execute(
+            "ALTER TABLE purchases ADD COLUMN IF NOT EXISTS "
+            "receipt_deadline TIMESTAMPTZ"
         )
 
         await db.execute("""
@@ -482,6 +493,82 @@ async def get_purchase(purchase_id: int) -> dict | None:
             return dict(row) if row else None
 
 
+async def start_purchase_receipt_prompt(
+    purchase_id: int, user_id: int
+) -> datetime | None:
+    async with get_connection() as db:
+        row = await (await db.execute(
+            """UPDATE purchases
+               SET receipt_status = 'awaiting',
+                   receipt_deadline = CURRENT_TIMESTAMP + INTERVAL '5 minutes'
+               WHERE id = %s AND user_id = %s
+                 AND code IS NOT NULL AND receipt_status = 'not_requested'
+               RETURNING receipt_deadline""",
+            (purchase_id, user_id),
+        )).fetchone()
+        return row[0] if row else None
+
+
+async def reset_purchase_receipt_prompt(purchase_id: int) -> None:
+    async with get_connection() as db:
+        await db.execute(
+            """UPDATE purchases
+               SET receipt_status = 'not_requested', receipt_deadline = NULL
+               WHERE id = %s AND receipt_status = 'awaiting'""",
+            (purchase_id,),
+        )
+
+
+async def get_pending_purchase_receipts() -> list[dict]:
+    async with get_connection() as db:
+        async with db.cursor(row_factory=dict_row) as cur:
+            await cur.execute(
+                """SELECT id, user_id, receipt_deadline FROM purchases
+                   WHERE receipt_status = 'awaiting'"""
+            )
+            return [dict(row) for row in await cur.fetchall()]
+
+
+async def claim_purchase_receipt(
+    purchase_id: int, user_id: int, expired_only: bool = False
+) -> dict | None:
+    async with get_connection() as db:
+        async with db.cursor(row_factory=dict_row) as cur:
+            await cur.execute(
+                """UPDATE purchases
+                   SET receipt_status = 'posting'
+                   WHERE id = %s AND user_id = %s AND receipt_status = 'awaiting'
+                     AND (
+                         (%s = TRUE AND receipt_deadline <= CURRENT_TIMESTAMP)
+                         OR (%s = FALSE AND receipt_deadline > CURRENT_TIMESTAMP)
+                     )
+                   RETURNING *""",
+                (purchase_id, user_id, expired_only, expired_only),
+            )
+            row = await cur.fetchone()
+            return dict(row) if row else None
+
+
+async def finish_purchase_receipt(purchase_id: int) -> None:
+    async with get_connection() as db:
+        await db.execute(
+            """UPDATE purchases
+               SET receipt_status = 'posted', receipt_deadline = NULL
+               WHERE id = %s AND receipt_status = 'posting'""",
+            (purchase_id,),
+        )
+
+
+async def release_purchase_receipt(purchase_id: int) -> None:
+    async with get_connection() as db:
+        await db.execute(
+            """UPDATE purchases
+               SET receipt_status = 'awaiting'
+               WHERE id = %s AND receipt_status = 'posting'""",
+            (purchase_id,),
+        )
+
+
 async def get_user_purchases(user_id: int) -> list[dict]:
     async with get_connection() as db:
         async with db.cursor(row_factory=dict_row) as cur:
@@ -761,6 +848,13 @@ async def restore_backup(payload: Any) -> None:
                     and "referral_confirmed" in allowed_columns
                     and record_columns
                     == allowed_columns - {"referral_confirmed"}
+                ) or (
+                    table == "purchases"
+                    and {"receipt_status", "receipt_deadline"}.issubset(
+                        allowed_columns
+                    )
+                    and record_columns
+                    == allowed_columns - {"receipt_status", "receipt_deadline"}
                 )
                 if (
                     not isinstance(record, dict)
