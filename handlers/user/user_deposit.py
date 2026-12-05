@@ -1,3 +1,6 @@
+import html
+import logging
+
 from telegram import Update, InlineKeyboardMarkup, InlineKeyboardButton, CopyTextButton
 from telegram.ext import ContextTypes
 
@@ -6,6 +9,8 @@ from helpers import cancel_keyboard, main_menu_keyboard
 from handlers.user.user_core import ensure_subscribed, _get_lang
 from handlers.admin.admin_core import is_admin
 import strings as s
+
+logger = logging.getLogger(__name__)
 
 
 async def deposit_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -116,7 +121,6 @@ async def cancel_deposit_callback(update: Update, context: ContextTypes.DEFAULT_
 
 async def deposit_check_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Foydalanuvchidan to'lov chekini (rasm) qabul qilish"""
-    import html as html_mod
     import time as time_mod
 
     user = update.effective_user
@@ -141,20 +145,6 @@ async def deposit_check_handler(update: Update, context: ContextTypes.DEFAULT_TY
     all_admins = await get_all_admin_ids()
     dep_id = f"dep_{user.id}_{int(time_mod.time())}"
 
-    await update.message.reply_text(
-        s.DEPOSIT_SENT.get(lang, s.DEPOSIT_SENT["uz"]),
-        reply_markup=cancel_keyboard(lang)
-    )
-
-    context.user_data.pop("awaiting_deposit_check", None)
-    context.user_data.pop("deposit_session_id", None)
-    context.user_data.pop("deposit_amount", None)
-
-    await update.message.reply_text(
-        "🏠",
-        reply_markup=main_menu_keyboard(await is_admin(user.id), lang)
-    )
-
     admin_msgs = []
     for admin_id in all_admins:
         try:
@@ -162,11 +152,21 @@ async def deposit_check_handler(update: Update, context: ContextTypes.DEFAULT_TY
                 [InlineKeyboardButton("✅ Tasdiqlash va pul qo'shish", callback_data=f"confirm_dep_{dep_id}")],
                 [InlineKeyboardButton("❌ Qabul qilmaslik", callback_data=f"reject_dep_{dep_id}")]
             ])
+            escaped_name = html.escape(user.full_name)
+            profile_label = (
+                f"@{html.escape(user.username)}"
+                if user.username
+                else escaped_name
+            )
+            profile_link = f'<a href="tg://user?id={user.id}">{profile_label}</a>'
+            user_label = (
+                f"{escaped_name} ({profile_link})"
+                if user.username
+                else profile_link
+            )
             caption_text = (
                 f"📥 <b>Yangi to'lov cheki!</b>\n\n"
-                f"👤 Foydalanuvchi: <a href='tg://user?id={user.id}'>{html_mod.escape(user.full_name)}</a>\n"
-                f"🆔 ID: <code>{user.id}</code>\n"
-                f"Username: @{user.username if user.username else 'yoq'}\n"
+                f"👤 Foydalanuvchi: {user_label}\n"
                 f"So'ralgan summa: <b>{amount:,} so'm</b>\n\n"
                 f"👇 Tasdiqlash yoki rad etish uchun pastdagi tugmani bosing."
             )
@@ -182,7 +182,32 @@ async def deposit_check_handler(update: Update, context: ContextTypes.DEFAULT_TY
                 )
             admin_msgs.append((admin_id, msg.message_id))
         except Exception:
-            pass
+            logger.exception(
+                "Could not deliver deposit receipt from user %s to admin %s",
+                user.id,
+                admin_id,
+            )
+
+    if admin_msgs:
+        context.user_data.pop("awaiting_deposit_check", None)
+        context.user_data.pop("deposit_session_id", None)
+        context.user_data.pop("deposit_amount", None)
+        await update.message.reply_text(
+            s.DEPOSIT_SENT.get(lang, s.DEPOSIT_SENT["uz"]),
+            reply_markup=cancel_keyboard(lang),
+        )
+        await update.message.reply_text(
+            "🏠",
+            reply_markup=main_menu_keyboard(await is_admin(user.id), lang),
+        )
+    else:
+        logger.error("Deposit receipt from user %s was not delivered to any admin", user.id)
+        await update.message.reply_text(
+            s.DEPOSIT_DELIVERY_FAILED.get(
+                lang, s.DEPOSIT_DELIVERY_FAILED["uz"]
+            ),
+            reply_markup=cancel_keyboard(lang),
+        )
 
     if "deposits" not in context.bot_data:
         context.bot_data["deposits"] = {}

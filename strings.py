@@ -357,6 +357,12 @@ DEPOSIT_SENT = {
     "ru": "✅ Ваш чек отправлен администратору. Баланс будет пополнен в ближайшее время.",
 }
 
+DEPOSIT_DELIVERY_FAILED = {
+    "uz": "❌ Chekni adminga yetkazib bo'lmadi. Iltimos, birozdan keyin qayta yuboring.",
+    "en": "❌ We couldn't deliver your receipt to an admin. Please try sending it again shortly.",
+    "ru": "❌ Не удалось доставить чек администратору. Пожалуйста, попробуйте отправить его позже.",
+}
+
 DEPOSIT_CANCELLED = {
     "uz": "❌ Hisobni to'ldirish bekor qilindi.",
     "en": "❌ Deposit cancelled.",
