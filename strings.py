@@ -492,7 +492,7 @@ BUY_SUCCESS = {
           "💵 Narxi: {price} so'm\n"
           "💰 Qolgan balans: {balance} so'm\n\n"
           "⚠️ <b>DIQQAT:</b> Raqamni rasmiy Telegram ilovasida UMUMAN ishlatmang! Aks holda darhol bloklanadi.\n"
-          "👉 Faqat Telegraph, Telegram Plus yoki NovaGram ilovasidan foydalaning.\n\n"
+          "👉 Faqat Telegraph, Plus yoki NovaGram ilovasidan foydalaning.\n\n"
           "📨 SMS kodni olish uchun tugmani bosing.",
     "en": "✅ <b>Number purchased successfully!</b>\n\n"
           "🌍 Country: {country}\n"
@@ -500,7 +500,7 @@ BUY_SUCCESS = {
           "💵 Price: {price} UZS\n"
           "💰 Remaining balance: {balance} UZS\n\n"
           "⚠️ <b>WARNING:</b> NEVER use this number in the official Telegram app! It will be immediately blocked.\n"
-          "👉 Only use Telegraph,Telegram Plus or NovaGram.\n\n"
+          "👉 Only use Telegraph, Plus or NovaGram.\n\n"
           "📨 Press the button to receive the SMS code.",
     "ru": "✅ <b>Номер успешно куплен!</b>\n\n"
           "🌍 Страна: {country}\n"
