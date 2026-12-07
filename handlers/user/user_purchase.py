@@ -115,11 +115,7 @@ async def _publish_purchase_receipt(
         if public:
             user = await db.get_user(user_id)
             username = (user or {}).get("username")
-            display_name = (
-                f"@{username}"
-                if username
-                else (user or {}).get("full_name") or "Foydalanuvchi"
-            )
+            display_name = (user or {}).get("full_name") or "Foydalanuvchi"
             link = (
                 f"https://t.me/{username}"
                 if username
