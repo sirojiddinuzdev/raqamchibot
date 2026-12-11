@@ -508,7 +508,7 @@ BUY_SUCCESS = {
           "💵 Цена: {price} сум\n"
           "💰 Остаток на балансе: {balance} сум\n\n"
           "⚠️ <b>ВНИМАНИЕ:</b> НИКОГДА не используйте этот номер в официальном Telegram! Он будет немедленно заблокирован.\n"
-          "👉 Используйте только Telegram Plus или Aka.\n\n"
+          "👉 Используйте только Telegraph, Plus или Aka.\n\n"
           "📨 Нажмите кнопку для получения SMS-кода.",
 }
 
@@ -544,7 +544,7 @@ CODE_ARRIVED = {
           "💬 <b>Kod: <code>{code}</code></b>\n"
           "🔑 Parol: <code>{password}</code>\n\n"
           "⚠️ <b>DIQQAT:</b> Raqamni rasmiy Telegram ilovasida UMUMAN faollashtirmang (bloklanadi)!\n"
-          "👉 Faqat Telegram Plus yoki NovaGram ilovasidan foydalaning.",
+          "👉 Faqat Telegraph, Plus yoki Aka ilovasidan foydalaning.",
     "en": "✅ <b>SMS Code received!</b>\n\n"
           "🌍 Country: {country}\n"
           "📱 Number: <code>{number}</code>\n"
@@ -552,7 +552,7 @@ CODE_ARRIVED = {
           "💬 <b>Code: <code>{code}</code></b>\n"
           "🔑 Password: <code>{password}</code>\n\n"
           "⚠️ <b>WARNING:</b> NEVER activate this number in the official Telegram app (it will be blocked)!\n"
-          "👉 Only use Telegram Plus or NovaGram.",
+          "👉 Only use Telegraph, Plus or Aka.",
     "ru": "✅ <b>SMS Код получен!</b>\n\n"
           "🌍 Страна: {country}\n"
           "📱 Номер: <code>{number}</code>\n"
@@ -560,7 +560,7 @@ CODE_ARRIVED = {
           "💬 <b>Код: <code>{code}</code></b>\n"
           "🔑 Пароль: <code>{password}</code>\n\n"
           "⚠️ <b>ВНИМАНИЕ:</b> НИКОГДА не активируйте этот номер в официальном Telegram (заблокируют)!\n"
-          "👉 Используйте только Telegram Plus или NovaGram.",
+          "👉 Используйте только Telegraph, Plus или Aka.",
 }
 
 PURCHASE_NOT_FOUND = {
