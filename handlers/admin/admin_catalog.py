@@ -11,6 +11,13 @@ from handlers.admin.admin_core import is_admin
 spider = SpiderAPI(SPIDER_API_KEY)
 
 
+def _clamp_page(page: int, total: int, per_page: int) -> int:
+    if total <= 0:
+        return 0
+    last_page = (total - 1) // per_page
+    return min(max(int(page), 0), last_page)
+
+
 async def adm_countries_handler(
     update: Update,
     context: ContextTypes.DEFAULT_TYPE,
@@ -121,8 +128,10 @@ async def _get_country_add_items(context: ContextTypes.DEFAULT_TYPE) -> list[tup
 
 
 async def show_country_add_list(message, context: ContextTypes.DEFAULT_TYPE):
+    context.user_data["country_selection_mode"] = "add"
     items = await _get_country_add_items(context)
-    page = context.user_data.get("adm_clist_page", 0)
+    page = _clamp_page(context.user_data.get("adm_clist_page", 0), len(items), 15)
+    context.user_data["adm_clist_page"] = page
     keyboard = paginated_keyboard(
         items, page, per_page=15, prefix="adm_clist", back_callback="adm_back_to_catalog"
     )
@@ -326,14 +335,10 @@ async def adm_pick_country_callback(update: Update, context: ContextTypes.DEFAUL
         reply_markup=cancel_keyboard()
     )
 
-async def adm_edit_country_list_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    query = update.callback_query
-    await query.answer()
+async def show_edit_country_list(message, context: ContextTypes.DEFAULT_TYPE, *, edit: bool = False):
+    """Tahrirlash ro'yxatini saqlangan sahifada ko'rsatish."""
     context.user_data["country_selection_mode"] = "edit"
-
-    page = 0
-    if query.data.startswith("page_adm_edit_"):
-        page = int(query.data.split("_")[-1])
+    per_page = 14
 
     async with db.get_connection() as dbase:
         async with await dbase.execute("SELECT key FROM settings WHERE key LIKE 'country_%'") as cur:
@@ -342,8 +347,10 @@ async def adm_edit_country_list_callback(update: Update, context: ContextTypes.D
     rows = [r for r in rows if not r[0].endswith("_original")]
     rows.sort(key=lambda r: get_country_name(r[0].replace("country_", "")))
 
+    send = message.edit_text if edit else message.reply_text
     if not rows:
-        await query.message.edit_text("❌ Hozircha davlatlar qo'shilmagan.")
+        context.user_data["adm_edit_page"] = 0
+        await send("❌ Hozircha davlatlar qo'shilmagan.")
         return
 
     async with db.get_connection() as dbase:
@@ -373,9 +380,11 @@ async def adm_edit_country_list_callback(update: Update, context: ContextTypes.D
         label = f"{name} | Asl: {original_label} | Sotuv: {sale_label}"
         items.append((f"adm_pick_country_{code}", label))
 
-    kbd = paginated_keyboard(items, page, per_page=14, prefix="adm_edit", back_callback="adm_back_to_catalog")
+    page = _clamp_page(context.user_data.get("adm_edit_page", 0), len(items), per_page)
+    context.user_data["adm_edit_page"] = page
+    kbd = paginated_keyboard(items, page, per_page=per_page, prefix="adm_edit", back_callback="adm_back_to_catalog")
 
-    await query.message.edit_text(
+    await send(
         "✏️ <b>Narxini tahrirlash uchun davlatni tanlang:</b>\n"
         "<i>Asl narx | Sotuv narxi</i>",
         parse_mode="HTML",
@@ -383,13 +392,25 @@ async def adm_edit_country_list_callback(update: Update, context: ContextTypes.D
     )
 
 
-async def adm_remove_country_list_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def adm_edit_country_list_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
+    if query.data.startswith("page_adm_edit_"):
+        context.user_data["adm_edit_page"] = int(query.data.split("_")[-1])
+    else:
+        context.user_data["adm_edit_page"] = 0
+    await show_edit_country_list(query.message, context, edit=True)
 
-    page = 0
-    if query.data.startswith("page_adm_del_"):
-        page = int(query.data.split("_")[-1])
+
+async def show_remove_country_list(
+    message,
+    context: ContextTypes.DEFAULT_TYPE,
+    *,
+    edit: bool = False,
+    notice: str | None = None,
+):
+    """O'chirish ro'yxatini saqlangan sahifada ko'rsatish."""
+    per_page = 14
 
     async with db.get_connection() as dbase:
         async with await dbase.execute("SELECT key FROM settings WHERE key LIKE 'country_%'") as cur:
@@ -398,8 +419,13 @@ async def adm_remove_country_list_callback(update: Update, context: ContextTypes
     rows = [r for r in rows if not r[0].endswith("_original")]
     rows.sort(key=lambda r: get_country_name(r[0].replace("country_", "")))
 
+    send = message.edit_text if edit else message.reply_text
     if not rows:
-        await query.message.edit_text("❌ Hozircha davlatlar qo'shilmagan.")
+        context.user_data["adm_del_page"] = 0
+        text = "❌ Hozircha davlatlar qo'shilmagan."
+        if notice:
+            text = f"{notice}\n\n{text}"
+        await send(text, parse_mode="HTML")
         return
 
     items = []
@@ -408,14 +434,24 @@ async def adm_remove_country_list_callback(update: Update, context: ContextTypes
         name = get_country_name(code)
         items.append((f"adm_del_country_{code}", name))
 
-    from helpers import paginated_keyboard
-    kbd = paginated_keyboard(items, page, per_page=14, prefix="adm_del", back_callback="adm_back_to_catalog")
+    page = _clamp_page(context.user_data.get("adm_del_page", 0), len(items), per_page)
+    context.user_data["adm_del_page"] = page
+    kbd = paginated_keyboard(items, page, per_page=per_page, prefix="adm_del", back_callback="adm_back_to_catalog")
 
-    await query.message.edit_text(
-        "❌ <b>O'chirish uchun davlatni tanlang:</b>",
-        parse_mode="HTML",
-        reply_markup=kbd
-    )
+    text = "❌ <b>O'chirish uchun davlatni tanlang:</b>"
+    if notice:
+        text = f"{notice}\n\n{text}"
+    await send(text, parse_mode="HTML", reply_markup=kbd)
+
+
+async def adm_remove_country_list_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer()
+    if query.data.startswith("page_adm_del_"):
+        context.user_data["adm_del_page"] = int(query.data.split("_")[-1])
+    else:
+        context.user_data["adm_del_page"] = 0
+    await show_remove_country_list(query.message, context, edit=True)
 
 
 async def adm_del_country_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -431,7 +467,12 @@ async def adm_del_country_callback(update: Update, context: ContextTypes.DEFAULT
         if item != code
     ]
     await db.set_setting("purchase_first_page_order", ",".join(selected))
-    await query.message.edit_text(f"✅ <b>{name}</b> sotuvdan olib tashlandi.", parse_mode="HTML")
+    await show_remove_country_list(
+        query.message,
+        context,
+        edit=True,
+        notice=f"✅ <b>{name}</b> sotuvdan olib tashlandi.",
+    )
 
 
 async def adm_channels_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):

@@ -46,6 +46,8 @@ async def cancel_admin_flow(
     user_id = update.effective_user.id
     action = context.user_data.get("adm_action")
     search_origin = bool(context.user_data.get("country_search_origin"))
+    selection_mode = context.user_data.get("country_selection_mode")
+    api_countries = context.user_data.get("api_countries")
 
     _reset_admin_flow(context)
     await update.message.reply_text(
@@ -57,8 +59,14 @@ async def cancel_admin_flow(
     )
 
     if action == "set_country_price" and not search_origin:
-        from handlers.admin.admin_catalog import adm_countries_handler
-        await adm_countries_handler(update, context, preserve_page=True)
+        if selection_mode == "edit":
+            from handlers.admin.admin_catalog import show_edit_country_list
+            await show_edit_country_list(update.message, context)
+        else:
+            if api_countries is not None:
+                context.user_data["api_countries"] = api_countries
+            from handlers.admin.admin_catalog import show_country_add_list
+            await show_country_add_list(update.message, context)
 
 
 async def admin_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -288,9 +296,8 @@ async def admin_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE)
                 context.user_data.pop("country_selection_mode", None)
                 context.user_data.pop("api_countries", None)
             elif selection_mode == "edit":
-                context.user_data.pop("country_selection_mode", None)
-                from handlers.admin.admin_catalog import adm_countries_handler
-                await adm_countries_handler(update, context, preserve_page=True)
+                from handlers.admin.admin_catalog import show_edit_country_list
+                await show_edit_country_list(update.message, context)
             else:
                 from handlers.admin.admin_catalog import show_country_add_list
                 await show_country_add_list(update.message, context)
