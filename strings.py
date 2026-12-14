@@ -524,6 +524,12 @@ RETRY_BTN = {
     "ru": "🔄 Проверить снова",
 }
 
+REFETCH_CODE_BTN = {
+    "uz": "🔄 Kodni qayta olish",
+    "en": "🔄 Re-fetch code",
+    "ru": "🔄 Получить код заново",
+}
+
 CODE_WAITING = {
     "uz": "🌍 Davlat: {country}\n📱 Raqam: <code>{number}</code>\n\n⏳ <b>SMS kod hali kelmadi.</b> ({time})\nBiroz kuting va qayta tekshiring (1–3 daqiqa).",
     "en": "🌍 Country: {country}\n📱 Number: <code>{number}</code>\n\n⏳ <b>SMS code not yet received.</b> ({time})\nWait a moment and check again (1–3 minutes).",

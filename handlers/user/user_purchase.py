@@ -470,26 +470,28 @@ async def get_code_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await query.answer("Bu xarid sizga tegishli emas.", show_alert=True)
         return
 
-    if purchase["status"] == "completed" and purchase["code"]:
-        password_val = purchase['password'] or ('Mavjud emas' if lang == 'uz' else ('Not available' if lang == 'en' else 'Нет'))
-        text = s.CODE_ALREADY.get(lang, s.CODE_ALREADY["uz"]).format(
-            country=purchase['country_name'],
-            number=purchase['number'],
-            code=purchase['code'],
-            password=password_val
-        )
-        await query.message.edit_text(text, parse_mode="HTML")
-        await _prompt_receipt_privacy(context, purchase_id, user_id)
-        return
-
     result = await spider.get_code(purchase["hash_code"])
 
     if not result or not result.get("code"):
+        if purchase["status"] == "completed" and purchase["code"]:
+            password_val = purchase['password'] or ('Mavjud emas' if lang == 'uz' else ('Not available' if lang == 'en' else 'Нет'))
+            text = s.CODE_ALREADY.get(lang, s.CODE_ALREADY["uz"]).format(
+                country=purchase['country_name'],
+                number=purchase['number'],
+                code=purchase['code'],
+                password=password_val
+            )
+            kbd = InlineKeyboardMarkup([[
+                InlineKeyboardButton(s.REFETCH_CODE_BTN.get(lang, s.REFETCH_CODE_BTN["uz"]), callback_data=f"get_code_{purchase_id}")
+            ]])
+            await query.message.edit_text(text, parse_mode="HTML", reply_markup=kbd)
+            await _prompt_receipt_privacy(context, purchase_id, user_id)
+            return
+
         kbd = InlineKeyboardMarkup([[
-            InlineKeyboardButton(s.RETRY_BTN.get(lang, s.RETRY_BTN["uz"]), callback_data=f"get_code_{purchase_id}")
+            InlineKeyboardButton(s.REFETCH_CODE_BTN.get(lang, s.REFETCH_CODE_BTN["uz"]), callback_data=f"get_code_{purchase_id}")
         ]])
-        from datetime import datetime
-        now_str = datetime.now().strftime("%H:%M:%S")
+        now_str = datetime.now(timezone(timedelta(hours=5))).strftime("%H:%M:%S")
         try:
             await query.message.edit_text(
                 s.CODE_WAITING.get(lang, s.CODE_WAITING["uz"]).format(
@@ -517,7 +519,10 @@ async def get_code_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         code=code,
         password=password_val
     )
-    await query.message.edit_text(text, parse_mode="HTML")
+    kbd = InlineKeyboardMarkup([[
+        InlineKeyboardButton(s.REFETCH_CODE_BTN.get(lang, s.REFETCH_CODE_BTN["uz"]), callback_data=f"get_code_{purchase_id}")
+    ]])
+    await query.message.edit_text(text, parse_mode="HTML", reply_markup=kbd)
     await _prompt_receipt_privacy(context, purchase_id, user_id)
 
 
