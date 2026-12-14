@@ -3,6 +3,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.error import BadRequest
 from telegram.ext import ContextTypes, JobQueue
 
 import database as db
@@ -484,7 +485,11 @@ async def get_code_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             kbd = InlineKeyboardMarkup([[
                 InlineKeyboardButton(s.REFETCH_CODE_BTN.get(lang, s.REFETCH_CODE_BTN["uz"]), callback_data=f"get_code_{purchase_id}")
             ]])
-            await query.message.edit_text(text, parse_mode="HTML", reply_markup=kbd)
+            try:
+                await query.message.edit_text(text, parse_mode="HTML", reply_markup=kbd)
+            except BadRequest as exc:
+                if "Message is not modified" not in str(exc):
+                    raise
             await _prompt_receipt_privacy(context, purchase_id, user_id)
             return
 
@@ -492,18 +497,16 @@ async def get_code_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             InlineKeyboardButton(s.REFETCH_CODE_BTN.get(lang, s.REFETCH_CODE_BTN["uz"]), callback_data=f"get_code_{purchase_id}")
         ]])
         now_str = datetime.now(timezone(timedelta(hours=5))).strftime("%H:%M:%S")
+        text = s.CODE_WAITING.get(lang, s.CODE_WAITING["uz"]).format(
+            country=purchase['country_name'],
+            number=purchase['number'],
+            time=now_str
+        )
         try:
-            await query.message.edit_text(
-                s.CODE_WAITING.get(lang, s.CODE_WAITING["uz"]).format(
-                    country=purchase['country_name'],
-                    number=purchase['number'],
-                    time=now_str
-                ),
-                parse_mode="HTML",
-                reply_markup=kbd
-            )
-        except Exception:
-            pass
+            await query.message.edit_text(text, parse_mode="HTML", reply_markup=kbd)
+        except BadRequest as exc:
+            if "Message is not modified" not in str(exc):
+                raise
         return
 
     code = result["code"]
@@ -522,7 +525,11 @@ async def get_code_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     kbd = InlineKeyboardMarkup([[
         InlineKeyboardButton(s.REFETCH_CODE_BTN.get(lang, s.REFETCH_CODE_BTN["uz"]), callback_data=f"get_code_{purchase_id}")
     ]])
-    await query.message.edit_text(text, parse_mode="HTML", reply_markup=kbd)
+    try:
+        await query.message.edit_text(text, parse_mode="HTML", reply_markup=kbd)
+    except BadRequest as exc:
+        if "Message is not modified" not in str(exc):
+            raise
     await _prompt_receipt_privacy(context, purchase_id, user_id)
 
 
