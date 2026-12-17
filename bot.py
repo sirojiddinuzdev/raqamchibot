@@ -60,6 +60,7 @@ from handlers.qidiruv import (
 from handlers.admin import (
     admin_panel,
     adm_stats_handler,
+    adm_stats_period_callback,
     adm_referral_stats_handler,
     adm_users_handler,
     adm_add_balance_handler,
@@ -494,6 +495,9 @@ def main():
     app.add_handler(CallbackQueryHandler(start_deposit_callback, pattern="^start_deposit$"))
     app.add_handler(CallbackQueryHandler(user_promo_handler, pattern="^start_promo$"))
     app.add_handler(CallbackQueryHandler(history_handler, pattern=r"^history_page_\d+$"))
+    app.add_handler(CallbackQueryHandler(
+        adm_stats_period_callback, pattern=r"^stats_(today|7d|30d|all)$"
+    ))
     app.add_handler(CallbackQueryHandler(adm_users_page_callback, pattern=r"^adm_users_page_\d+$"))
 
     app.add_handler(CallbackQueryHandler(adm_add_balance_handler, pattern=r"^adm_add_bal_\d+$"))

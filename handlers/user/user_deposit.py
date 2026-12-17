@@ -145,6 +145,12 @@ async def deposit_check_handler(update: Update, context: ContextTypes.DEFAULT_TY
     all_admins = await get_all_admin_ids()
     dep_id = f"dep_{user.id}_{int(time_mod.time())}"
 
+    try:
+        deposit_id = await db.create_deposit(user.id, float(amount), file_id)
+    except Exception:
+        logger.exception("Could not save deposit from user %s", user.id)
+        deposit_id = None
+
     admin_msgs = []
     for admin_id in all_admins:
         try:
@@ -215,5 +221,6 @@ async def deposit_check_handler(update: Update, context: ContextTypes.DEFAULT_TY
     context.bot_data["deposits"][dep_id] = {
         "user_id": user.id,
         "amount": amount,
+        "deposit_id": deposit_id,
         "admin_msgs": admin_msgs
     }

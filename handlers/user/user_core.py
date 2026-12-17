@@ -117,9 +117,6 @@ async def start_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     lang = await _get_lang(user_id)
     if not await ensure_subscribed(update, context):
         return
-    if existing["is_banned"]:
-        await update.message.reply_text(s.BANNED.get(lang, s.BANNED["uz"]))
-        return
 
     safe_name = html.escape(user.first_name)
     text = s.WELCOME.get(lang, s.WELCOME["uz"]).format(
@@ -157,9 +154,6 @@ async def set_lang_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     user_data = await db.get_user(user_id)
-    if user_data and user_data["is_banned"]:
-        await query.message.chat.send_message(s.BANNED.get(lang, s.BANNED["uz"]))
-        return
 
     balance = user_data["balance"] if user_data else 0.0
     safe_name = html.escape(query.from_user.first_name)
@@ -232,9 +226,6 @@ async def back_to_main_handler(update: Update, context: ContextTypes.DEFAULT_TYP
         return
 
     user_data = await db.get_user(user_id)
-    if user_data and user_data["is_banned"]:
-        await update.message.reply_text(s.BANNED.get(lang, s.BANNED["uz"]))
-        return
 
     balance = user_data["balance"] if user_data else 0.0
     text = s.MAIN_MENU_TEXT.get(lang, s.MAIN_MENU_TEXT["uz"]).format(

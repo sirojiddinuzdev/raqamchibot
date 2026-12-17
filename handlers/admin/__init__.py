@@ -5,6 +5,7 @@ from .admin_core import (
     adm_referral_stats_handler,
     adm_broadcast_handler
 )
+from .admin_stats import adm_stats_period_callback
 from .admin_users import (
     adm_users_handler,
     adm_add_balance_handler,
@@ -56,6 +57,7 @@ __all__ = [
     "is_admin",
     "admin_panel",
     "adm_stats_handler",
+    "adm_stats_period_callback",
     "adm_referral_stats_handler",
     "adm_broadcast_handler",
     "adm_users_handler",

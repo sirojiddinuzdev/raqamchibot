@@ -232,10 +232,6 @@ async def buy_number_handler(update: Update, context: ContextTypes.DEFAULT_TYPE)
 
     user_id = update.effective_user.id
     lang = await _get_lang(user_id)
-    user_data = await db.get_user(user_id)
-    if user_data and user_data["is_banned"]:
-        await update.message.reply_text(s.BANNED.get(lang, s.BANNED["uz"]))
-        return
 
     await update.message.reply_text(s.LOADING_COUNTRIES.get(lang, s.LOADING_COUNTRIES["uz"]))
 
@@ -282,9 +278,6 @@ async def top_10_countries_handler(update: Update, context: ContextTypes.DEFAULT
     else:
         user_id = update.effective_user.id
     lang = await _get_lang(user_id)
-    user_data = await db.get_user(user_id)
-    if user_data and user_data["is_banned"]:
-        return
 
     page = 0
     if query and query.data.startswith("page_topcheap_"):

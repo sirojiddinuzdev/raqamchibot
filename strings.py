@@ -241,12 +241,6 @@ SUB_CONFIRMED = {
           "🆔 <b>ID:</b> <code>{user_id}</code>",
 }
 
-BANNED = {
-    "uz": "🚫 Siz botdan bloklangansiz.",
-    "en": "🚫 You are banned from this bot.",
-    "ru": "🚫 Вы заблокированы в этом боте.",
-}
-
 MAIN_MENU_TEXT = {
     "uz": "🏠 <b>Bosh menyu</b>\n\n💰 <b>Hisobingiz:</b> {balance} so'm\n🆔 <b>ID:</b> <code>{user_id}</code>",
     "en": "🏠 <b>Main menu</b>\n\n💰 <b>Balance:</b> {balance} UZS\n🆔 <b>ID:</b> <code>{user_id}</code>",

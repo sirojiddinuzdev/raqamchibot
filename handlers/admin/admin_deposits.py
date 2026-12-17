@@ -15,6 +15,8 @@ async def _complete_deposit(
     dep_info = context.bot_data["deposits"][dep_id]
     user_id = int(dep_info["user_id"])
     await db.update_balance(user_id, amount)
+    if dep_info.get("deposit_id"):
+        await db.update_deposit_status(dep_info["deposit_id"], "confirmed")
     await update.callback_query.message.reply_text(
         f"✅ To'lov tasdiqlandi. ID {user_id} hisobiga {int(amount):,} so'm qo'shildi.",
         reply_markup=admin_main_keyboard(),

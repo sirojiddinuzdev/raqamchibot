@@ -51,65 +51,9 @@ async def admin_panel(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def adm_stats_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """📊 Statistika"""
-    user_id = update.effective_user.id
-    if not await is_admin(user_id):
-        return
+    from handlers.admin.admin_stats import adm_stats_handler as _stats
 
-    users = await db.get_all_users()
-    total_users = len(users)
-
-    # Qisqa hisobot uchun eng so'nggi xaridlarni va umumiysini sanash kerak
-    # DB dan barcha xaridlarni count va sum qilish mumkin:
-    completed_purchases = 0
-    total_income = 0.0
-    total_original = 0.0
-
-    async with db.get_connection() as dbase:
-        async with dbase.cursor(row_factory=dict_row) as cur:
-            await cur.execute(
-                "SELECT country, SUM(price) as tot, COUNT(*) as c "
-                "FROM purchases WHERE status='completed' "
-                "GROUP BY country, country_name"
-            )
-            rows = await cur.fetchall()
-
-    if rows:
-        from countries import get_country_name
-        top_countries = sorted(
-            rows,
-            key=lambda row: (-row["c"], row["country"]),
-        )[:3]
-        top_countries_text = "\n".join(
-            f"{index}. {get_country_name(row['country'])} — <b>{row['c']}</b> marta"
-            for index, row in enumerate(top_countries, start=1)
-        )
-
-        for r in rows:
-            c = r["country"]
-            count = r["c"]
-            tot = r["tot"]
-
-            completed_purchases += count
-            total_income += tot
-
-            orig = await db.get_setting(f"country_{c}_original")
-            if orig:
-                total_original += (float(orig) * count)
-    else:
-        top_countries_text = "Yo'q"
-
-    profit = total_income - total_original
-
-    text = (
-        f"📊 <b>Bot Statistikasi</b>\n\n"
-        f"👥 Umumiy foydalanuvchilar: <b>{total_users}</b>\n"
-        f"✅ Sotilgan raqamlar: <b>{completed_purchases}</b> ta\n"
-        f"👑 <b>Eng ko'p sotilgan 3 ta davlat:</b>\n{top_countries_text}\n"
-        f"💵 Asl narxi (Tan narxi): <b>{int(total_original):,} so'm</b>\n"
-        f"💰 Biz sotgan narx: <b>{int(total_income):,} so'm</b>\n"
-        f"📈 Sof foyda: <b>{int(profit):,} so'm</b>"
-    )
-    await update.message.reply_text(text, parse_mode="HTML")
+    await _stats(update, context)
 
 
 async def adm_referral_stats_handler(

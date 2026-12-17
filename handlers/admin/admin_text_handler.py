@@ -104,14 +104,12 @@ async def admin_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE)
             uid = int(text)
             u = await db.get_user(uid)
             if u:
-                status = "🚫 Bloklangan" if u["is_banned"] else "✅ Faol"
                 msg = (
                     f"👤 <b>Foydalanuvchi ma'lumotlari:</b>\n\n"
                     f"ID: <code>{u['user_id']}</code>\n"
                     f"Ism: {html.escape(u['full_name'])}\n"
                     f"Username: @{u['username']}\n"
                     f"Balans: {int(u['balance']):,} so'm\n"
-                    f"Status: {status}\n"
                 )
                 from telegram import InlineKeyboardMarkup, InlineKeyboardButton
                 kbd = InlineKeyboardMarkup([
@@ -190,6 +188,11 @@ async def admin_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE)
     elif action == "reject_deposit":
         uid = context.user_data.get("target_user")
         reason = text if text.lower() != "izohsiz" else "Izohsiz"
+        dep_id = context.user_data.get("target_dep_id")
+        if dep_id and "deposits" in context.bot_data and dep_id in context.bot_data["deposits"]:
+            deposit_id = context.bot_data["deposits"][dep_id].get("deposit_id")
+            if deposit_id:
+                await db.update_deposit_status(deposit_id, "rejected")
         await update.message.reply_text(f"❌ To'lov rad etildi. Sabab: {reason}", reply_markup=admin_main_keyboard())
         try:
             await context.bot.send_message(

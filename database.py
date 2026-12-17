@@ -5,8 +5,9 @@ import logging
 import os
 import sqlite3
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any, AsyncGenerator
+from zoneinfo import ZoneInfo
 
 from psycopg import AsyncConnection
 from psycopg.rows import dict_row
@@ -593,13 +594,27 @@ async def get_user_purchase_history(
             return [dict(row) for row in await cur.fetchall()]
 
 
-async def create_deposit(user_id: int, check_file: str) -> int:
+async def create_deposit(user_id: int, amount: float, check_file: str) -> int:
     async with get_connection() as db:
         row = await (await db.execute(
-            "INSERT INTO deposits (user_id, check_file) VALUES (%s, %s) RETURNING id",
-            (user_id, check_file),
+            "INSERT INTO deposits (user_id, amount, check_file) "
+            "VALUES (%s, %s, %s) RETURNING id",
+            (user_id, amount, check_file),
         )).fetchone()
         return row[0]
+
+
+async def update_deposit_status(deposit_id: int, status: str) -> None:
+    async with get_connection() as db:
+        confirmed_at = (
+            datetime.now(timezone.utc).strftime(_DATE_FORMAT)
+            if status == "confirmed"
+            else None
+        )
+        await db.execute(
+            "UPDATE deposits SET status = %s, confirmed_at = %s WHERE id = %s",
+            (status, confirmed_at, deposit_id),
+        )
 
 
 async def get_channels() -> list[dict]:
@@ -691,42 +706,136 @@ async def del_setting(key: str) -> None:
         await db.execute("DELETE FROM settings WHERE key = %s", (key,))
 
 
-async def get_stats() -> dict:
-    async with get_connection() as db:
-        stats = {}
-        queries = {
-            "total_users": "SELECT COUNT(*) FROM users",
-            "banned_users": "SELECT COUNT(*) FROM users WHERE is_banned = 1",
-            "total_purchases": "SELECT COUNT(*) FROM purchases",
-            "completed_purchases": (
-                "SELECT COUNT(*) FROM purchases WHERE status = 'completed'"
-            ),
-            "total_revenue": (
-                "SELECT SUM(price) FROM purchases WHERE status = 'completed'"
-            ),
-            "today_users": (
-                "SELECT COUNT(*) FROM users "
-                "WHERE joined_at::date = (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date"
-            ),
-            "today_purchases": (
-                "SELECT COUNT(*) FROM purchases "
-                "WHERE bought_at::date = (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date "
-                "AND status = 'completed'"
-            ),
-        }
-        for key, query in queries.items():
-            row = await (await db.execute(query)).fetchone()
-            stats[key] = row[0] if row else 0
+TASHKENT_TZ = ZoneInfo("Asia/Tashkent")
 
-        stats["total_revenue"] = round(stats["total_revenue"] or 0, 2)
-        stats["top_countries"] = await (await db.execute(
-            """SELECT country_name, COUNT(*) AS cnt
-               FROM purchases
-               WHERE status = 'completed'
-               GROUP BY country, country_name
-               ORDER BY cnt DESC LIMIT 5"""
-        )).fetchall()
-        return stats
+# Sana TEXT sifatida 'YYYY-MM-DD HH:MM:SS' (UTC) ko'rinishida saqlanadi,
+# shuning uchun chegara ham aynan shu formatda hisoblanadi.
+_DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
+
+
+def period_cutoff(period_days: int | None) -> str | None:
+    """Toshkent kalendar kunlari bo'yicha davr boshlanishini UTC matnida qaytaradi."""
+    if period_days is None:
+        return None
+    now = datetime.now(TASHKENT_TZ)
+    start_local = (now - timedelta(days=period_days - 1)).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    return start_local.astimezone(timezone.utc).strftime(_DATE_FORMAT)
+
+
+def _purchase_cost_sql(alias: str = "p") -> str:
+    """Tarixiy tan narxni oladi; eski yozuvlarda u yo'q bo'lsa joriy narxga tayanadi."""
+    return (
+        "SUM(CASE WHEN {p}.original_price > 0 THEN {p}.original_price "
+        "ELSE COALESCE(CASE WHEN s.value ~ '^[0-9]+(\\.[0-9]+)?$' "
+        "THEN s.value::double precision ELSE 0 END, 0) END)"
+    ).format(p=alias)
+
+
+async def get_stats(period_days: int | None = None) -> dict:
+    """Davr bo'yicha statistika: xaridlar, tushum, tan narx, foyda, depozitlar."""
+    cutoff = period_cutoff(period_days)
+    extra_filter = "" if cutoff is None else "AND p.bought_at >= %s"
+    params: tuple = () if cutoff is None else (cutoff,)
+
+    async with get_connection() as db:
+        async with db.cursor(row_factory=dict_row) as cur:
+            await cur.execute(
+                f"""SELECT COUNT(*) AS count,
+                           COUNT(DISTINCT p.user_id) AS buyers,
+                           COALESCE(SUM(p.price), 0) AS revenue,
+                           COALESCE({_purchase_cost_sql("p")}, 0) AS cost
+                    FROM purchases p
+                    LEFT JOIN settings s
+                      ON s.key = 'country_' || p.country || '_original'
+                    WHERE p.status = 'completed' {extra_filter}""",
+                params,
+            )
+            summary = dict(await cur.fetchone())
+
+            await cur.execute(
+                f"""SELECT p.country, p.country_name,
+                           COUNT(*) AS count,
+                           COALESCE(SUM(p.price), 0) AS revenue,
+                           COALESCE({_purchase_cost_sql("p")}, 0) AS cost
+                    FROM purchases p
+                    LEFT JOIN settings s
+                      ON s.key = 'country_' || p.country || '_original'
+                    WHERE p.status = 'completed' {extra_filter}
+                    GROUP BY p.country, p.country_name
+                    ORDER BY count DESC, p.country
+                    LIMIT 5""",
+                params,
+            )
+            top_countries = [dict(row) for row in await cur.fetchall()]
+
+            await cur.execute(
+                f"""SELECT p.user_id, u.username, u.full_name,
+                           COUNT(*) AS count,
+                           COALESCE(SUM(p.price), 0) AS spent
+                    FROM purchases p
+                    LEFT JOIN users u ON u.user_id = p.user_id
+                    WHERE p.status = 'completed' {extra_filter}
+                    GROUP BY p.user_id, u.username, u.full_name
+                    ORDER BY spent DESC, p.user_id
+                    LIMIT 5""",
+                params,
+            )
+            top_users = [dict(row) for row in await cur.fetchall()]
+
+            await cur.execute("SELECT COUNT(*) AS count FROM users")
+            total_users = (await cur.fetchone())["count"]
+
+            user_filter = "" if cutoff is None else "WHERE joined_at >= %s"
+            await cur.execute(
+                f"SELECT COUNT(*) AS count FROM users {user_filter}",
+                params if user_filter else (),
+            )
+            new_users = (await cur.fetchone())["count"]
+
+            dep_filter = "" if cutoff is None else "WHERE created_at >= %s"
+            await cur.execute(
+                f"""SELECT status, COUNT(*) AS count,
+                           COALESCE(SUM(amount), 0) AS amount
+                    FROM deposits {dep_filter}
+                    GROUP BY status""",
+                params,
+            )
+            deposits = {
+                row["status"] or "pending": {
+                    "count": row["count"],
+                    "amount": float(row["amount"]),
+                }
+                for row in await cur.fetchall()
+            }
+            for status in ("pending", "confirmed", "rejected"):
+                deposits.setdefault(status, {"count": 0, "amount": 0.0})
+
+    count = summary["count"] or 0
+    revenue = float(summary["revenue"] or 0)
+    cost = float(summary["cost"] or 0)
+    for row in top_countries:
+        row["revenue"] = float(row["revenue"])
+        row["cost"] = float(row["cost"])
+        row["profit"] = row["revenue"] - row["cost"]
+    for row in top_users:
+        row["spent"] = float(row["spent"])
+
+    return {
+        "period_days": period_days,
+        "purchases": count,
+        "buyers": summary["buyers"] or 0,
+        "revenue": revenue,
+        "cost": cost,
+        "profit": revenue - cost,
+        "avg_check": revenue / count if count else 0.0,
+        "total_users": total_users,
+        "new_users": new_users,
+        "top_countries": top_countries,
+        "top_users": top_users,
+        "deposits": deposits,
+    }
 
 
 async def create_promocode(code: str, amount: float, max_uses: int) -> None:
