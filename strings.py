@@ -20,14 +20,9 @@ LANG_BTN = {
 
 # Asosiy menyu tugmalar
 MENU_BUY = {
-    "uz": "📱 Raqam sotib olish",
+    "uz": "📱 Raqam olish",
     "en": "📱 Buy Number",
     "ru": "📱 Купить номер",
-}
-BUY_TOP_CHEAP_BTN = {
-    "uz": "🔝 Eng arzon davlatlar",
-    "en": "🔝 Cheapest countries",
-    "ru": "🔝 Самые дешёвые страны",
 }
 MENU_DEPOSIT = {
     "uz": "💳 Hisobni to'ldirish",
@@ -39,10 +34,10 @@ MENU_BALANCE = {
     "en": "💰 My balance",
     "ru": "💰 Мой баланс",
 }
-MENU_HISTORY = {
-    "uz": "📜 Tarix",
-    "en": "📜 History",
-    "ru": "📜 История",
+MENU_PROFIL = {
+    "uz": "👤 Profil",
+    "en": "👤 Profile",
+    "ru": "👤 Профиль",
 }
 MENU_CONTACT = {
     "uz": "📞 Admin bilan bog'lanish",
@@ -50,9 +45,24 @@ MENU_CONTACT = {
     "ru": "📞 Связаться с админом",
 }
 MENU_PROMO = {
-    "uz": "🎁 Promokod",
-    "en": "🎁 Promo code",
-    "ru": "🎁 Промокод",
+    "uz": "🎁 Bonuslar",
+    "en": "🎁 Bonuses",
+    "ru": "🎁 Бонусы",
+}
+MENU_REFERRAL = {
+    "uz": "🔗 Referral havola",
+    "en": "🔗 Referral link",
+    "ru": "🔗 Реферальная ссылка",
+}
+MENU_NAKRUTKA = {
+    "uz": "📈 Nakrutka",
+    "en": "📈 Promotion (SMM)",
+    "ru": "📈 Накрутка",
+}
+MENU_BUYURMALAR = {
+    "uz": "📦 Buyurtmalarim",
+    "en": "📦 My Orders",
+    "ru": "📦 Мои заказы",
 }
 ACCOUNT_DEPOSIT_BTN = {
     "uz": "💳 Hisobni to'ldirish",
@@ -63,6 +73,11 @@ ACCOUNT_PROMO_BTN = {
     "uz": "🎁 Promokod kiritish",
     "en": "🎁 Enter promo code",
     "ru": "🎁 Ввести промокод",
+}
+BUY_TOP_CHEAP_BTN = {
+    "uz": "🔝 Eng arzon davlatlar",
+    "en": "🔝 Cheapest countries",
+    "ru": "🔝 Самые дешёвые страны",
 }
 MENU_BACK = {
     "uz": "🔙 Bosh menyuga",
@@ -79,6 +94,16 @@ MENU_ADMIN = {
     "en": "👨‍💻 Admin Panel",
     "ru": "👨‍💻 Admin Panel",
 }
+MENU_HISTORY = {
+    "uz": "📜 Tarix",
+    "en": "📜 History",
+    "ru": "📜 История",
+}
+MENU_REFERRAL_STATS = {
+    "uz": "🏆 Referral statistika",
+    "en": "🏆 Referral statistics",
+    "ru": "🏆 Статистика рефералов",
+}
 
 # Search feature strings
 SEARCH = {
@@ -86,15 +111,22 @@ SEARCH = {
     "en": "🔍 Search",
     "ru": "🔍 Поиск",
 }
-MENU_REFERRAL = {
-    "uz": "🔗 Referral havola",
-    "en": "🔗 Referral link",
-    "ru": "🔗 Реферальная ссылка",
+
+# Admin birlashma tugmalar
+ADMIN_KARTA_KANALLAR = {
+    "uz": "📡 Obuna va to'lov",
+    "en": "📡 Subs & payment",
+    "ru": "📡 Подписка и оплата",
 }
-MENU_REFERRAL_STATS = {
-    "uz": "🏆 Referral statistika",
-    "en": "🏆 Referral statistics",
-    "ru": "🏆 Статистика рефералов",
+ADMIN_PROMO_REFERRAL = {
+    "uz": "🎁 Bonus va referral",
+    "en": "🎁 Bonus & referral",
+    "ru": "🎁 Бонусы и рефералы",
+}
+ADMIN_ADMINLAR_XABAR = {
+    "uz": "📢 Xabar va adminlar",
+    "en": "📢 Broadcast & admins",
+    "ru": "📢 Рассылка и админы",
 }
 SEARCH_PROMPT = {
     "uz": "🔎 Iltimos, davlat nomini kiriting:",
@@ -280,6 +312,35 @@ BALANCE_TEXT = {
           "💵 Баланс: <b>{balance} сум</b>\n"
           "👥 Приглашено вами: <b>{referrals}</b>\n"
           "📅 Дата регистрации: {joined}",
+}
+
+# Balans to'ldirilganda userga xabar
+BALANCE_ADDED_TEXT = {
+    "uz": "🎉 <b>Hisobingiz to'ldirildi!</b>\n\n"
+          "💵 Qo'shildi: <b>{amount} so'm</b>\n"
+          "💰 Joriy balans: <b>{balance} so'm</b>",
+    "en": "🎉 <b>Your balance has been topped up!</b>\n\n"
+          "💵 Added: <b>{amount} UZS</b>\n"
+          "💰 Current balance: <b>{balance} UZS</b>",
+    "ru": "🎉 <b>Ваш баланс пополнен!</b>\n\n"
+          "💵 Добавлено: <b>{amount} сум</b>\n"
+          "💰 Текущий баланс: <b>{balance} сум</b>",
+}
+BALANCE_ADDED_BTN = {
+    "uz": "💰 Hisobim",
+    "en": "💰 My balance",
+    "ru": "💰 Мой баланс",
+}
+BALANCE_SUBTRACTED_TEXT = {
+    "uz": "⚠️ <b>Hisobingizdan mablag' ayirildi!</b>\n\n"
+          "💸 Ayirildi: <b>{amount} so'm</b>\n"
+          "💰 Joriy balans: <b>{balance} so'm</b>",
+    "en": "⚠️ <b>Funds deducted from your balance!</b>\n\n"
+          "💸 Deducted: <b>{amount} UZS</b>\n"
+          "💰 Current balance: <b>{balance} UZS</b>",
+    "ru": "⚠️ <b>С вашего баланса списаны средства!</b>\n\n"
+          "💸 Списано: <b>{amount} сум</b>\n"
+          "💰 Текущий баланс: <b>{balance} сум</b>",
 }
 
 HISTORY_HEADER = {
@@ -587,4 +648,733 @@ PROMO_ENTER = {
     "uz": "🎁 Promokodingizni kiriting:",
     "en": "🎁 Enter your promo code:",
     "ru": "🎁 Введите ваш промокод:",
+}
+
+# ----- SMM NAKRUTKA -----
+
+NAKRUTKA_MAIN = {
+    "uz": "📈 <b>Nakrutka xizmatlari</b>\n\n"
+          "Quyidagi platformalardan birini tanlang:\n\n"
+          "💰 Hisobingiz: <b>{balance} so'm</b>",
+    "en": "📈 <b>Promotion services</b>\n\n"
+          "Choose one of the platforms:\n\n"
+          "💰 Your balance: <b>{balance} UZS</b>",
+    "ru": "📈 <b>Сервисы накрутки</b>\n\n"
+          "Выберите одну из платформ:\n\n"
+          "💰 Ваш баланс: <b>{balance} сум</b>",
+}
+
+NAKRUTKA_NO_SERVICES = {
+    "uz": "❌ Ushbu platformada hozircha xizmatlar mavjud emas.",
+    "en": "❌ No services available for this platform yet.",
+    "ru": "❌ Для этой платформы пока нет услуг.",
+}
+
+NAKRUTKA_SERVICES_HEADER = {
+    "uz": "📦 <b>{platform} xizmatlari</b>\n\n",
+    "en": "📦 <b>{platform} services</b>\n\n",
+    "ru": "📦 <b>Услуги {platform}</b>\n\n",
+}
+
+NAKRUTKA_SERVICE_INFO = {
+    "uz": "📦 <b>{name}</b>\n\n"
+          "🏷 Tur: {type}\n"
+          "📊 Kategoriya: {category}\n"
+          "💵 Narx: <b>{rate} so'm</b> / 1 ta\n"
+          "🔢 Min: {min} | Max: {max}\n"
+          "🔄 Refill: {refill}\n"
+          "❌ Cancel: {cancel}",
+    "en": "📦 <b>{name}</b>\n\n"
+          "🏷 Type: {type}\n"
+          "📊 Category: {category}\n"
+          "💵 Price: <b>{rate} UZS</b> / unit\n"
+          "🔢 Min: {min} | Max: {max}\n"
+          "🔄 Refill: {refill}\n"
+          "❌ Cancel: {cancel}",
+    "ru": "📦 <b>{name}</b>\n\n"
+          "🏷 Тип: {type}\n"
+          "📊 Категория: {category}\n"
+          "💵 Цена: <b>{rate} сум</b> / 1 шт\n"
+          "🔢 Мин: {min} | Макс: {max}\n"
+          "🔄 Реффил: {refill}\n"
+          "❌ Отмена: {cancel}",
+}
+
+NAKRUTKA_INVALID_LINK = {
+    "uz": "❌ Noto'g'ri havola. Iltimos, http:// yoki https:// bilan boshlangan havola yuboring.",
+    "en": "❌ Invalid link. Please send a URL starting with http:// or https://.",
+    "ru": "❌ Неверная ссылка. Отправьте URL, начинающийся с http:// или https://.",
+}
+
+NAKRUTKA_ASK_LINK = {
+    "uz": "🔗 <b>Sahifa havolasini yuboring:</b>\n\n"
+          "Masalan: https://t.me/username",
+    "en": "🔗 <b>Send the page link:</b>\n\n"
+          "For example: https://t.me/username",
+    "ru": "🔗 <b>Отправьте ссылку на страницу:</b>\n\n"
+          "Например: https://t.me/username",
+}
+
+NAKRUTKA_ASK_QUANTITY = {
+    "uz": "🔢 <b>Miqdorni kiriting:</b>\n\n"
+          "📦 Xizmat: <b>{name}</b>\n"
+          "🔗 Link: <code>{link}</code>\n"
+          "💵 1 ta narxi: <b>{unit_price} so'm</b>\n\n"
+          "✅ Minimal: <b>{min}</b>\n"
+          "✅ Maksimal: <b>{max}</b>",
+    "en": "🔢 <b>Enter quantity:</b>\n\n"
+          "📦 Service: <b>{name}</b>\n"
+          "🔗 Link: <code>{link}</code>\n"
+          "💵 Price per unit: <b>{unit_price} UZS</b>\n\n"
+          "✅ Min: <b>{min}</b>\n"
+          "✅ Max: <b>{max}</b>",
+    "ru": "🔢 <b>Введите количество:</b>\n\n"
+          "📦 Услуга: <b>{name}</b>\n"
+          "🔗 Ссылка: <code>{link}</code>\n"
+          "💵 Цена за шт: <b>{unit_price} сум</b>\n\n"
+          "✅ Мин: <b>{min}</b>\n"
+          "✅ Макс: <b>{max}</b>",
+}
+
+NAKRUTKA_INVALID_QUANTITY = {
+    "uz": "❌ Noto'g'ri miqdor. {message}",
+    "en": "❌ Invalid quantity. {message}",
+    "ru": "❌ Неверное количество. {message}",
+}
+
+NAKRUTKA_CONFIRM = {
+    "uz": "📦 <b>Buyurtma ma'lumotlari</b>\n\n"
+          "🏷 Xizmat: <b>{name}</b>\n"
+          "🔗 Link: <code>{link}</code>\n"
+          "🔢 Miqdor: <b>{quantity}</b>\n"
+          "💵 Narx: <b>{cost} so'm</b>\n"
+          "💰 Balansingiz: <b>{balance} so'm</b>\n\n"
+          "✅ Tasdiqlaysizmi?",
+    "en": "📦 <b>Order details</b>\n\n"
+          "🏷 Service: <b>{name}</b>\n"
+          "🔗 Link: <code>{link}</code>\n"
+          "🔢 Quantity: <b>{quantity}</b>\n"
+          "💵 Price: <b>{cost} UZS</b>\n"
+          "💰 Your balance: <b>{balance} UZS</b>\n\n"
+          "✅ Confirm?",
+    "ru": "📦 <b>Детали заказа</b>\n\n"
+          "🏷 Услуга: <b>{name}</b>\n"
+          "🔗 Ссылка: <code>{link}</code>\n"
+          "🔢 Количество: <b>{quantity}</b>\n"
+          "💵 Цена: <b>{cost} сум</b>\n"
+          "💰 Ваш баланс: <b>{balance} сум</b>\n\n"
+          "✅ Подтвердить?",
+}
+
+NAKRUTKA_INSUFFICIENT = {
+    "uz": "❌ <b>Balansingiz yetarli emas!</b>\n\n"
+          "💵 Kerak: <b>{cost} so'm</b>\n"
+          "💰 Balansingiz: <b>{balance} so'm</b>\n"
+          "❗️ Yetishmaydi: <b>{diff} so'm</b>",
+    "en": "❌ <b>Insufficient balance!</b>\n\n"
+          "💵 Required: <b>{cost} UZS</b>\n"
+          "💰 Your balance: <b>{balance} UZS</b>\n"
+          "❗️ Missing: <b>{diff} UZS</b>",
+    "ru": "❌ <b>Недостаточно средств!</b>\n\n"
+          "💵 Нужно: <b>{cost} сум</b>\n"
+          "💰 Ваш баланс: <b>{balance} сум</b>\n"
+          "❗️ Не хватает: <b>{diff} сум</b>",
+}
+
+NAKRUTKA_CONFIRM_BTN = {
+    "uz": "✅ Buyurtma berish",
+    "en": "✅ Place order",
+    "ru": "✅ Заказать",
+}
+
+NAKRUTKA_CANCEL_BTN = {
+    "uz": "❌ Bekor qilish",
+    "en": "❌ Cancel",
+    "ru": "❌ Отмена",
+}
+
+NAKRUTKA_BACK_BTN = {
+    "uz": "🔙 Orqaga",
+    "en": "🔙 Back",
+    "ru": "🔙 Назад",
+}
+
+NAKRUTKA_PROCESSING = {
+    "uz": "⏳ Buyurtma yuborilmoqda...",
+    "en": "⏳ Placing order...",
+    "ru": "⏳ Отправляем заказ...",
+}
+
+NAKRUTKA_SUCCESS = {
+    "uz": "✅ <b>Buyurtma muvaffaqiyatli yaratildi!</b>\n\n"
+          "🆔 Buyurtma ID: <code>{order_id}</code>\n"
+          "📦 Xizmat: <b>{name}</b>\n"
+          "🔢 Miqdor: <b>{quantity}</b>\n"
+          "💵 Narx: <b>{cost} so'm</b>\n"
+          "💰 Qolgan balans: <b>{balance} so'm</b>",
+    "en": "✅ <b>Order placed successfully!</b>\n\n"
+          "🆔 Order ID: <code>{order_id}</code>\n"
+          "📦 Service: <b>{name}</b>\n"
+          "🔢 Quantity: <b>{quantity}</b>\n"
+          "💵 Price: <b>{cost} UZS</b>\n"
+          "💰 Remaining balance: <b>{balance} UZS</b>",
+    "ru": "✅ <b>Заказ успешно создан!</b>\n\n"
+          "🆔 ID заказа: <code>{order_id}</code>\n"
+          "📦 Услуга: <b>{name}</b>\n"
+          "🔢 Количество: <b>{quantity}</b>\n"
+          "💵 Цена: <b>{cost} сум</b>\n"
+          "💰 Остаток: <b>{balance} сум</b>",
+}
+
+NAKRUTKA_ERROR = {
+    "uz": "❌ Xatolik yuz berdi: {error}",
+    "en": "❌ An error occurred: {error}",
+    "ru": "❌ Произошла ошибка: {error}",
+}
+
+NAKRUTKA_API_NOT_CONFIGURED = {
+    "uz": "⚠️ Nakrutka xizmati hozircha sozlanmagan. Adminga murojaat qiling.",
+    "en": "⚠️ Promotion service is not configured yet. Please contact admin.",
+    "ru": "⚠️ Сервис накрутки пока не настроен. Обратитесь к администратору.",
+}
+
+NAKRUTKA_NO_PRICE = {
+    "uz": "❌ Bu xizmat uchun narx hali belgilanmagan.",
+    "en": "❌ No price has been set for this service yet.",
+    "ru": "❌ Цена для этой услуги ещё не установлена.",
+}
+
+NAKRUTKA_ORDERS_MENU = {
+    "uz": "📦 <b>Buyurtmalarim</b>\n\n",
+    "en": "📦 <b>My orders</b>\n\n",
+    "ru": "📦 <b>Мои заказы</b>\n\n",
+}
+
+NAKRUTKA_ORDERS_EMPTY = {
+    "uz": "📭 Hozircha nakrutka buyurtmalari yo'q.",
+    "en": "📭 No promotion orders yet.",
+    "ru": "📭 Пока нет заказов накрутки.",
+}
+
+NAKRUTKA_ORDER_STATUS_TITLE = {
+    "uz": "📦 <b>Buyurtma holati</b>\n\n"
+          "🆔 ID: <code>{order_id}</code>\n"
+          "📦 Xizmat: <b>{name}</b>\n"
+          "🔢 Miqdor: <b>{quantity}</b>\n"
+          "💵 Narx: <b>{cost} so'm</b>\n"
+          "📊 Holat: <b>{status}</b>\n"
+          "⌛ Qolgan: {remains}",
+    "en": "📦 <b>Order status</b>\n\n"
+          "🆔 ID: <code>{order_id}</code>\n"
+          "📦 Service: <b>{name}</b>\n"
+          "🔢 Quantity: <b>{quantity}</b>\n"
+          "💵 Price: <b>{cost} UZS</b>\n"
+          "📊 Status: <b>{status}</b>\n"
+          "⌛ Remains: {remains}",
+    "ru": "📦 <b>Статус заказа</b>\n\n"
+          "🆔 ID: <code>{order_id}</code>\n"
+          "📦 Услуга: <b>{name}</b>\n"
+          "🔢 Количество: <b>{quantity}</b>\n"
+          "💵 Цена: <b>{cost} сум</b>\n"
+          "📊 Статус: <b>{status}</b>\n"
+          "⌛ Осталось: {remains}",
+}
+
+NAKRUTKA_ASK_ORDER_ID = {
+    "uz": "🆔 Buyurtma ID raqamini kiriting:",
+    "en": "🆔 Enter order ID:",
+    "ru": "🆔 Введите ID заказа:",
+}
+
+NAKRUTKA_INVALID_ORDER_ID = {
+    "uz": "❌ Noto'g'ri ID. Raqam kiriting.",
+    "en": "❌ Invalid ID. Enter a number.",
+    "ru": "❌ Неверный ID. Введите число.",
+}
+
+# SMM platforma nomlari (API kategoriyalariga mos)
+SMM_PLATFORMS = {
+    "telegram": {
+        "uz": "✈️ Telegram",
+        "en": "✈️ Telegram",
+        "ru": "✈️ Telegram",
+    },
+    "instagram": {
+        "uz": "📸 Instagram",
+        "en": "📸 Instagram",
+        "ru": "📸 Instagram",
+    },
+    "whatsapp": {
+        "uz": "💬 WhatsApp",
+        "en": "💬 WhatsApp",
+        "ru": "💬 WhatsApp",
+    },
+    "facebook": {
+        "uz": "📘 Facebook",
+        "en": "📘 Facebook",
+        "ru": "📘 Facebook",
+    },
+    "tiktok": {
+        "uz": "🎵 TikTok",
+        "en": "🎵 TikTok",
+        "ru": "🎵 TikTok",
+    },
+    "youtube": {
+        "uz": "▶️ YouTube",
+        "en": "▶️ YouTube",
+        "ru": "▶️ YouTube",
+    },
+    "twitter": {
+        "uz": "🕊 Twitter",
+        "en": "🕊 Twitter",
+        "ru": "🕊 Twitter",
+    },
+    "discord": {
+        "uz": "💬 Discord",
+        "en": "💬 Discord",
+        "ru": "💬 Discord",
+    },
+    "vk": {
+        "uz": "💙 VK",
+        "en": "💙 VK",
+        "ru": "💙 VK",
+    },
+    "spotify": {
+        "uz": "🎧 Spotify",
+        "en": "🎧 Spotify",
+        "ru": "🎧 Spotify",
+    },
+    "linkedin": {
+        "uz": "💼 LinkedIn",
+        "en": "💼 LinkedIn",
+        "ru": "💼 LinkedIn",
+    },
+    "web": {
+        "uz": "🌐 Veb-sayt",
+        "en": "🌐 Website",
+        "ru": "🌐 Веб-сайт",
+    },
+    "android": {
+        "uz": "📱 Android",
+        "en": "📱 Android",
+        "ru": "📱 Android",
+    },
+}
+
+# Platforma kategoriya matnida qidiriladigan tokenlar
+SMM_PLATFORM_TOKENS = {
+    "telegram": "Telegram",
+    "instagram": "Instagram",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "tiktok": "Tik tok",
+    "youtube": "YouTube",
+    "twitter": "Twitter",
+    "discord": "Discord",
+    "vk": "VKontakte",
+    "spotify": "Spotify",
+    "linkedin": "LinkedIn",
+    "web": "Veb-sayt",
+    "android": "Android",
+}
+
+NAKRUTKA_ORDERS_BTN = {
+    "uz": "📦 Buyurtmalarim",
+    "en": "📦 My orders",
+    "ru": "📦 Мои заказы",
+}
+
+NAKRUTKA_REFRESH_BTN = {
+    "uz": "🔄 Holatni yangilash",
+    "en": "🔄 Refresh status",
+    "ru": "🔄 Обновить статус",
+}
+
+NAKRUTKA_ORDER_NOT_FOUND = {
+    "uz": "❌ Buyurtma topilmadi.",
+    "en": "❌ Order not found.",
+    "ru": "❌ Заказ не найден.",
+}
+
+NAKRUTKA_ORDER_ITEM = {
+    "uz": "{status} <code>#{local_id}</code> · {name}\n"
+          "🔢 {quantity} ta · 💵 {cost} so'm · 📅 {date}",
+    "en": "{status} <code>#{local_id}</code> · {name}\n"
+          "🔢 {quantity} · 💵 {cost} UZS · 📅 {date}",
+    "ru": "{status} <code>#{local_id}</code> · {name}\n"
+          "🔢 {quantity} шт · 💵 {cost} сум · 📅 {date}",
+}
+
+NAKRUTKA_STATUS_NAMES = {
+    "pending": {"uz": "⏳ Kutilmoqda", "en": "⏳ Pending", "ru": "⏳ Ожидает"},
+    "in progress": {"uz": "🔁 Jarayonda", "en": "🔁 In progress", "ru": "🔁 В процессе"},
+    "processing": {"uz": "🔁 Jarayonda", "en": "🔁 Processing", "ru": "🔁 Обработка"},
+    "completed": {"uz": "✅ Bajarildi", "en": "✅ Completed", "ru": "✅ Выполнен"},
+    "partial": {"uz": "⚠️ Qisman", "en": "⚠️ Partial", "ru": "⚠️ Частично"},
+    "canceled": {"uz": "❌ Bekor qilingan", "en": "❌ Canceled", "ru": "❌ Отменён"},
+    "unknown": {"uz": "❓ Noma'lum", "en": "❓ Unknown", "ru": "❓ Неизвестно"},
+}
+
+NAKRUTKA_ASK_LINK_TITLE = {
+    "uz": "🔗 <b>{name}</b>\n\n"
+          "💵 Narx: <b>{unit_price} so'm</b> × 1 ta\n"
+          "🔢 Min: {min} | Max: {max}\n\n"
+          "Sahifa havolasini yuboring:\n"
+          "Masalan: <code>https://t.me/username</code>",
+    "en": "🔗 <b>{name}</b>\n\n"
+          "💵 Price: <b>{unit_price} UZS</b> × 1 unit\n"
+          "🔢 Min: {min} | Max: {max}\n\n"
+          "Send the page link:\n"
+          "For example: <code>https://t.me/username</code>",
+    "ru": "🔗 <b>{name}</b>\n\n"
+          "💵 Цена: <b>{unit_price} сум</b> × 1 шт\n"
+          "🔢 Мин: {min} | Макс: {max}\n\n"
+          "Отправьте ссылку на страницу:\n"
+          "Например: <code>https://t.me/username</code>",
+}
+
+NAKRUTKA_SERVICE_NOT_FOUND = {
+    "uz": "❌ Xizmat topilmadi. Iltimos, qaytadan tanlang.",
+    "en": "❌ Service not found. Please choose again.",
+    "ru": "❌ Услуга не найдена. Выберите снова.",
+}
+
+NAKRUTKA_ORDER_CREATE_FAILED = {
+    "uz": "❌ Buyurtma yaratishda xatolik. Pul balansingizga qaytarildi.",
+    "en": "❌ Failed to create order. Your money has been refunded.",
+    "ru": "❌ Ошибка создания заказа. Деньги возвращены на баланс.",
+}
+
+NAKRUTKA_NO_API_KEY = {
+    "uz": "⚠️ Nakrutka xizmati hozircha sozlanmagan. Adminga murojaat qiling.",
+    "en": "⚠️ Promotion service is not configured yet. Please contact admin.",
+    "ru": "⚠️ Сервис накрутки пока не настроен. Обратитесь к администратору.",
+}
+
+NAKRUTKA_PACKAGE_QTY = {
+    "uz": "1 (paket)",
+    "en": "1 (package)",
+    "ru": "1 (пакет)",
+}
+
+
+# ----- SMM ETA va ogohlantirishlar -----
+
+NAKRUTKA_ETA = {
+    "uz": "⏱ Taxminiy bajarilish vaqti: <b>2 daqiqa – 1 soat</b>",
+    "en": "⏱ Estimated completion time: <b>2 minutes – 1 hour</b>",
+    "ru": "⏱ Примерное время выполнения: <b>2 минуты – 1 час</b>",
+}
+
+NAKRUTKA_STARTED_MSG = {
+    "uz": "🚀 <b>Buyurtma ishga tushdi!</b>\n\n"
+          "🆔 Buyurtma ID: <code>{order_id}</code>\n"
+          "⏱ Taxminiy bajarilish: <b>2 daqiqa – 1 soat</b>\n\n"
+          "📊 Holatni \"Buyurtmalarim\" bo'limida kuzatib boring.",
+    "en": "🚀 <b>Order started!</b>\n\n"
+          "🆔 Order ID: <code>{order_id}</code>\n"
+          "⏱ Estimated completion: <b>2 minutes – 1 hour</b>\n\n"
+          "📊 Track the status in \"My orders\".",
+    "ru": "🚀 <b>Заказ запущен!</b>\n\n"
+          "🆔 ID заказа: <code>{order_id}</code>\n"
+          "⏱ Примерное выполнение: <b>2 минуты – 1 час</b>\n\n"
+          "📊 Следите за статусом в \"Мои заказы\".",
+}
+
+NAKRUTKA_COMPLETED_NOTIFY = {
+    "uz": "🎉 <b>Buyurtmangiz bajarildi!</b>\n\n"
+          "🆔 Buyurtma ID: <code>{order_id}</code>\n"
+          "📦 Xizmat: <b>{name}</b>\n"
+          "🔢 Miqdor: <b>{quantity}</b>\n\n"
+          "Rahmat! Yana biror narsa kerakmi? 📈 Nakrutka bo'limiga o'ting.",
+    "en": "🎉 <b>Your order is completed!</b>\n\n"
+          "🆔 Order ID: <code>{order_id}</code>\n"
+          "📦 Service: <b>{name}</b>\n"
+          "🔢 Quantity: <b>{quantity}</b>\n\n"
+          "Thank you! Need more? Visit the 📈 Promotion section.",
+    "ru": "🎉 <b>Ваш заказ выполнен!</b>\n\n"
+          "🆔 ID заказа: <code>{order_id}</code>\n"
+          "📦 Услуга: <b>{name}</b>\n"
+          "🔢 Количество: <b>{quantity}</b>\n\n"
+          "Спасибо! Нужно ещё? Загляните в раздел 📈 Накрутка.",
+}
+
+# Xizmat turi bo'yicha maxsus ogohlantirishlar (inglizcha nomlarga mos)
+NAKRUTKA_HINTS = {
+    "views_prev": {
+        "uz": "⚠️ <b>Diqqat:</b> bu xizmat OLDINGI post ko'rishlari uchun — buyurtma havolasida post havolasini (https://t.me/username/123) yuboring, kanal havolasini emas!",
+        "en": "⚠️ <b>Note:</b> this service is for PREVIOUS post views — send the post link (https://t.me/username/123) in the order link, not the channel link!",
+        "ru": "⚠️ <b>Внимание:</b> эта услуга для просмотров ПРЕДЫДУЩИХ постов — отправьте ссылку на пост (https://t.me/username/123), а не на канал!",
+    },
+    "views_future": {
+        "uz": "ℹ️ <b>Kelajak ko'rishlari:</b> buyurtma kanal havolasiga beriladi va keyingi postlarga avtomatik qo'llanadi.",
+        "en": "ℹ️ <b>Future views:</b> the order is placed on the channel link and applies to upcoming posts automatically.",
+        "ru": "ℹ️ <b>Будущие просмотры:</b> заказ оформляется на ссылку канала и автоматически применяется к следующим постам.",
+    },
+    "poll": {
+        "uz": "🗳 <b>So'rovnoma:</b> buyurtmadan keyin so'rovnoma variantini (A/B/C/...) tanlaysiz.",
+        "en": "🗳 <b>Poll:</b> after the order you will choose the poll option (A/B/C/...).",
+        "ru": "🗳 <b>Опрос:</b> после заказа выберите вариант опроса (A/B/C/...).",
+    },
+    "report": {
+        "uz": "🚩 <b>Report xizmati:</b> havola shart — hisobot yuboriladigan sahifa havolasini yuboring.",
+        "en": "🚩 <b>Report service:</b> a link is required — send the link of the page to report.",
+        "ru": "🚩 <b>Сервис жалоб:</b> нужна ссылка — отправьте ссылку на страницу для жалобы.",
+    },
+    "subscribers": {
+        "uz": "👥 <b>Subscriptions:</b> bu avtomatik obuna xizmati — kanal havolasini yuboring, buyurtma keyingi postlarga qo'llanadi.",
+        "en": "👥 <b>Subscriptions:</b> this is an auto service — send the channel link; it applies to future posts.",
+        "ru": "👥 <b>Подписки:</b> это автоматическая услуга — отправьте ссылку канала; применяется к будущим постам.",
+    },
+    "comments": {
+        "uz": "💬 <b>Kommentlar:</b> har bir komment alohida yoziladi; tayyor komment ro'yxati kerak bo'lishi mumkin.",
+        "en": "💬 <b>Comments:</b> each comment is written separately; a list of ready comments may be required.",
+        "ru": "💬 <b>Комментарии:</b> каждый комментарий пишется отдельно; может потребоваться список комментариев.",
+    },
+    "live": {
+        "uz": "🔴 <b>Jonli efir:</b> buyurtma efir paytida faqat jonli translatsiyaga ta'sir qiladi.",
+        "en": "🔴 <b>Live stream:</b> the order affects only the live stream during the broadcast.",
+        "ru": "🔴 <b>Прямой эфир:</b> заказ влияет только на трансляцию во время эфира.",
+    },
+    "monetization": {
+        "uz": "💰 <b>Monetizatsiya:</b> YouTube talablariga mosligini tekshiring; jarayon bir necha kundalik bo'lishi mumkin.",
+        "en": "💰 <b>Monetization:</b> check YouTube requirements; the process may take several days.",
+        "ru": "💰 <b>Монетизация:</b> проверьте требования YouTube; процесс может занять несколько дней.",
+    },
+    "premium": {
+        "uz": "⭐️ <b>Premium xizmat:</b> faqat Telegram Premium akkauntlar hisobidan bajariladi.",
+        "en": "⭐️ <b>Premium service:</b> delivered from Telegram Premium accounts only.",
+        "ru": "⭐️ <b>Premium услуга:</b> выполняется только с Telegram Premium аккаунтов.",
+    },
+    "bot_start": {
+        "uz": "🤖 <b>Bot start:</b> havola sifatida bot havolasini (https://t.me/botname?start=...) yuboring.",
+        "en": "🤖 <b>Bot start:</b> send the bot link (https://t.me/botname?start=...) as the link.",
+        "ru": "🤖 <b>Старт бота:</b> отправьте ссылку бота (https://t.me/botname?start=...) в качестве ссылки.",
+    },
+    "default": {
+        "uz": "🔗 Havola ochiq (public) sahifaga yoki postga tegishli bo'lishi kerak.",
+        "en": "🔗 The link must point to a public page or post.",
+        "ru": "🔗 Ссылка должна вести на открытую страницу или пост.",
+    },
+}
+
+# ─── Buyurtmalarim (birlashgan) ──────────────────────────────
+MY_ORDERS_HEADER = {
+    "uz": "📦 <b>Buyurtmalarim</b>\n\n",
+    "en": "📦 <b>My orders</b>\n\n",
+    "ru": "📦 <b>Мои заказы</b>\n\n",
+}
+MY_ORDERS_NUMBERS_HEADER = {
+    "uz": "📱 <b>Sotib olingan raqamlar</b>\n",
+    "en": "📱 <b>Purchased numbers</b>\n",
+    "ru": "📱 <b>Купленные номера</b>\n",
+}
+MY_ORDERS_NUMBERS_EMPTY = {
+    "uz": "📭 Hozircha raqam sotib olinmagan.\n\n",
+    "en": "📭 No numbers purchased yet.\n\n",
+    "ru": "📭 Номера пока не куплены.\n\n",
+}
+MY_ORDERS_SMM_HEADER = {
+    "uz": "📈 <b>Nakrutka buyurtmalari</b>\n",
+    "en": "📈 <b>Promotion orders</b>\n",
+    "ru": "📈 <b>Заказы накрутки</b>\n",
+}
+MY_ORDERS_SMM_EMPTY = {
+    "uz": "📭 Hozircha nakrutka buyurtmalari yo'q.\n",
+    "en": "📭 No promotion orders yet.\n",
+    "ru": "📭 Заказов накрутки пока нет.\n",
+}
+MY_ORDERS_PAGE = {
+    "uz": " ({page}-sahifa)",
+    "en": " (page {page})",
+    "ru": " (стр. {page})",
+}
+MY_ORDERS_NUM_NAV = {
+    "uz": "📱 Raqamlar",
+    "en": "📱 Numbers",
+    "ru": "📱 Номера",
+}
+MY_ORDERS_SMM_NAV = {
+    "uz": "📈 Nakrutka",
+    "en": "📈 Promotion",
+    "ru": "📈 Накрутка",
+}
+
+# ─── Profil ─────────────────────────────────────────────────
+PROFILE_TEXT = {
+    "uz": (
+        "👤 <b>Profil</b>\n\n"
+        "🧑 Ism: <b>{name}</b>\n"
+        "🆔 ID: <code>{user_id}</code>\n"
+        "💰 Balans: <b>{balance} so'm</b>\n"
+        "👥 Taklif qilganlar: <b>{referrals}</b> ta\n"
+        "🌐 Til: <b>{lang}</b>\n"
+        "📅 Ro'yxatdan o'tgan: {joined}\n\n"
+        "🔗 Referral havolangiz:\n<code>{ref_link}</code>"
+    ),
+    "en": (
+        "👤 <b>Profile</b>\n\n"
+        "🧑 Name: <b>{name}</b>\n"
+        "🆔 ID: <code>{user_id}</code>\n"
+        "💰 Balance: <b>{balance} UZS</b>\n"
+        "👥 Referrals: <b>{referrals}</b>\n"
+        "🌐 Language: <b>{lang}</b>\n"
+        "📅 Registered: {joined}\n\n"
+        "🔗 Your referral link:\n<code>{ref_link}</code>"
+    ),
+    "ru": (
+        "👤 <b>Профиль</b>\n\n"
+        "🧑 Имя: <b>{name}</b>\n"
+        "🆔 ID: <code>{user_id}</code>\n"
+        "💰 Баланс: <b>{balance} сум</b>\n"
+        "👥 Приглашено: <b>{referrals}</b>\n"
+        "🌐 Язык: <b>{lang}</b>\n"
+        "📅 Регистрация: {joined}\n\n"
+        "🔗 Ваша реферальная ссылка:\n<code>{ref_link}</code>"
+    ),
+}
+PROFILE_CHANGE_LANG = {
+    "uz": "🌐 Tilni o'zgartirish",
+    "en": "🌐 Change language",
+    "ru": "🌐 Изменить язык",
+}
+LANG_DISPLAY = {"uz": "O'zbekcha", "en": "English", "ru": "Русский"}
+
+PROFILE_REF_STATS = {
+    "uz": "🏆 Referral statistika",
+    "en": "🏆 Referral statistics",
+    "ru": "🏆 Статистика рефералов",
+}
+PROFILE_REF_STATS_TEXT = {
+    "uz": (
+        "🏆 <b>Referral statistikangiz</b>\n\n"
+        "👥 Siz taklif qilganlar: <b>{total}</b> ta\n\n"
+        "✅ — obunani tasdiqlagan, ⏳ — hali tasdiqlamagan"
+    ),
+    "en": (
+        "🏆 <b>Your referral statistics</b>\n\n"
+        "👥 Invited by you: <b>{total}</b>\n\n"
+        "✅ — subscription confirmed, ⏳ — not confirmed yet"
+    ),
+    "ru": (
+        "🏆 <b>Ваша реферальная статистика</b>\n\n"
+        "👥 Приглашено вами: <b>{total}</b>\n\n"
+        "✅ — подписка подтверждена, ⏳ — ещё не подтверждена"
+    ),
+}
+PROFILE_REF_EMPTY = {
+    "uz": "\n📭 Hozircha hech kim taklif qilinmagan.",
+    "en": "\n📭 Nobody invited yet.",
+    "ru": "\n📭 Пока никто не приглашён.",
+}
+PROFILE_BACK_BTN = {
+    "uz": "🔙 Profilga qaytish",
+    "en": "🔙 Back to profile",
+    "ru": "🔙 Назад в профиль",
+}
+
+
+# ─── Support (admin bilan yozishma) ─────────────────────────
+SUPPORT_WRITE_BTN = {
+    "uz": "✍️ Bot orqali yozish",
+    "en": "✍️ Write via bot",
+    "ru": "✍️ Написать через бота",
+}
+SUPPORT_BACK_BTN = {
+    "uz": "🔙 Orqaga",
+    "en": "🔙 Back",
+    "ru": "🔙 Назад",
+}
+SUPPORT_ASK_TEXT = {
+    "uz": "✍️ <b>Adminga xabar yozing</b>\n\nXabaringizni matn ko'rinishida yuboring — adminlarimiz tez orada javob qaytaradi.",
+    "en": "✍️ <b>Write a message to admin</b>\n\nSend your message as text — our admins will reply soon.",
+    "ru": "✍️ <b>Напишите сообщение админу</b>\n\nОтправьте сообщение текстом — наши админы скоро ответят.",
+}
+SUPPORT_HISTORY_TITLE = {
+    "uz": "💬 <b>Yozishma tarixi</b>",
+    "en": "💬 <b>Conversation history</b>",
+    "ru": "💬 <b>История переписки</b>",
+}
+SUPPORT_ROLE_USER = {
+    "uz": "👤 <b>Siz:</b>",
+    "en": "👤 <b>You:</b>",
+    "ru": "👤 <b>Вы:</b>",
+}
+SUPPORT_ROLE_ADMIN = {
+    "uz": "💼 <b>Admin:</b>",
+    "en": "💼 <b>Admin:</b>",
+    "ru": "💼 <b>Админ:</b>",
+}
+SUPPORT_SENT_TEXT = {
+    "uz": "✅ <b>Xabaringiz qabul qilindi va adminga yetkazildi!</b>\n\n⏳ Admin tez orada javob qaytaradi.",
+    "en": "✅ <b>Your message has been received and delivered to admin!</b>\n\n⏳ Admin will reply soon.",
+    "ru": "✅ <b>Ваше сообщение принято и доставлено админу!</b>\n\n⏳ Админ скоро ответит.",
+}
+SUPPORT_WRITE_AGAIN_BTN = {
+    "uz": "📨 Yana xabar yuborish",
+    "en": "📨 Send another message",
+    "ru": "📨 Отправить ещё сообщение",
+}
+SUPPORT_ADMIN_NEW_MSG = {
+    "uz": "💬 <b>Yangi xabar</b>\n\n👤 Foydalanuvchi: {user_link}\n🆔 ID: <code>{user_id}</code>\n\n💬 Xabar:\n{text}",
+    "en": "💬 <b>New message</b>\n\n👤 User: {user_link}\n🆔 ID: <code>{user_id}</code>\n\n💬 Message:\n{text}",
+    "ru": "💬 <b>Новое сообщение</b>\n\n👤 Пользователь: {user_link}\n🆔 ID: <code>{user_id}</code>\n\n💬 Сообщение:\n{text}",
+}
+SUPPORT_REPLY_BTN = {
+    "uz": "↩️ Javob berish",
+    "en": "↩️ Reply",
+    "ru": "↩️ Ответить",
+}
+SUPPORT_ADMIN_ASK = {
+    "uz": "↩️ <b>Javob yozish</b>\n\n👤 Foydalanuvchi: {user_link}\n🆔 ID: <code>{user_id}</code>\n\nJavob matnini kiriting:",
+    "en": "↩️ <b>Write a reply</b>\n\n👤 User: {user_link}\n🆔 ID: <code>{user_id}</code>\n\nEnter the reply text:",
+    "ru": "↩️ <b>Напишите ответ</b>\n\n👤 Пользователь: {user_link}\n🆔 ID: <code>{user_id}</code>\n\nВведите текст ответа:",
+}
+SUPPORT_ADMIN_REPLIED = {
+    "uz": "✅ Javob foydalanuvchiga yuborildi.",
+    "en": "✅ Reply sent to the user.",
+    "ru": "✅ Ответ отправлен пользователю.",
+}
+SUPPORT_USER_GOT_REPLY = {
+    "uz": "💬 <b>Admin javobi:</b>\n\n{text}",
+    "en": "💬 <b>Admin's reply:</b>\n\n{text}",
+    "ru": "💬 <b>Ответ админа:</b>\n\n{text}",
+}
+SUPPORT_EMPTY_MSG = {
+    "uz": "❌ Bo'sh xabar yuborilmadi. Matn kiriting:",
+    "en": "❌ Empty message not sent. Enter text:",
+    "ru": "❌ Пустое сообщение не отправлено. Введите текст:",
+}
+
+
+# ─── Buyurtmalarim menyusi (rasmdagidek) ─────────────────────
+ORDERS_MENU_TEXT = {
+    "uz": "📊 <b>Buyurtmalarim</b>\n\nQaysi buyurtmalarni ko'rmoqchisiz?",
+    "en": "📊 <b>My orders</b>\n\nWhich orders do you want to see?",
+    "ru": "📊 <b>Мои заказы</b>\n\nКакие заказы вы хотите посмотреть?",
+}
+ORDERS_MENU_NAKRUTKA_BTN = {
+    "uz": "🛍 Nakrutka ({count})",
+    "en": "🛍 Promotion ({count})",
+    "ru": "🛍 Накрутка ({count})",
+}
+ORDERS_MENU_NUMBERS_BTN = {
+    "uz": "📱 Raqamlarim ({count})",
+    "en": "📱 My numbers ({count})",
+    "ru": "📱 Мои номера ({count})",
+}
+ORDERS_MENU_BACK_BTN = {
+    "uz": "🔙 Orqaga",
+    "en": "🔙 Back",
+    "ru": "🔙 Назад",
+}
+ORDERS_SMM_EMPTY = {
+    "uz": "🛍 <b>Nakrutka buyurtmalari</b>\n\n📭 Hozircha nakrutka buyurtmalari yo'q.",
+    "en": "🛍 <b>Promotion orders</b>\n\n📭 No promotion orders yet.",
+    "ru": "🛍 <b>Заказы накрутки</b>\n\n📭 Заказов накрутки пока нет.",
+}
+ORDERS_NUMBERS_EMPTY = {
+    "uz": "📱 <b>Raqamlarim</b>\n\n📭 Hozircha raqam sotib olinmagan.",
+    "en": "📱 <b>My numbers</b>\n\n📭 No numbers purchased yet.",
+    "ru": "📱 <b>Мои номера</b>\n\n📭 Номера пока не куплены.",
 }

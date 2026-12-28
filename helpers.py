@@ -16,6 +16,16 @@ from strings import (
     MENU_BUY, MENU_BALANCE, MENU_HISTORY, MENU_CONTACT, MENU_BACK, MENU_CANCEL,
     MENU_ADMIN, LANG_BTN, LANG_FLAGS, SUB_BTN, SEARCH, MENU_REFERRAL,
     MENU_REFERRAL_STATS,
+    MENU_PROFIL,
+    MENU_BUYURMALAR,
+    MENU_PROMO,
+    ADMIN_KARTA_KANALLAR,
+    ADMIN_PROMO_REFERRAL,
+    ADMIN_ADMINLAR_XABAR,
+    NAKRUTKA_BACK_BTN,
+    NAKRUTKA_ORDERS_BTN,
+    SMM_PLATFORMS,
+    MENU_NAKRUTKA,
 )
 
 logger = logging.getLogger(__name__)
@@ -57,42 +67,60 @@ def build_subscribe_keyboard(not_subscribed: list[dict], check_callback: str = "
 
 # ─── Reply Klaviaturalar (pastda turuvchi tugmalar) ───────────
 
+# Tugma ranglari: Telegram Bot API 7.6+ (style): primary=ko'k, success=yashil, danger=qizil
+BTN_GREEN = "success"
+BTN_BLUE = "primary"
+BTN_RED = "danger"
+
+
+def _btn(text: str, style: str | None = None) -> KeyboardButton:
+    """Rangli reply tugma (Telegram style ni qo'llab-quvvatlashiga qarab)."""
+    if style:
+        try:
+            return KeyboardButton(text, style=style)
+        except TypeError:
+            pass
+    return KeyboardButton(text)
+
+
 def main_menu_keyboard(is_admin: bool = False, lang: str = "uz") -> ReplyKeyboardMarkup:
-    """Foydalanuvchi asosiy menyusi"""
-    lang_label = LANG_BTN.get(lang, LANG_BTN["uz"])
+    """Foydalanuvchi asosiy menyusi — tuzilish o'zgarmaydi, faqat ranglar."""
     keys = [
-        [MENU_BUY.get(lang, MENU_BUY["uz"])],
         [
-            MENU_BALANCE.get(lang, MENU_BALANCE["uz"]),
-            SEARCH.get(lang, SEARCH["uz"]),
+            _btn(MENU_NAKRUTKA.get(lang, MENU_NAKRUTKA["uz"]), BTN_GREEN),
+            _btn(MENU_BUY.get(lang, MENU_BUY["uz"]), BTN_GREEN),
         ],
         [
-            MENU_HISTORY.get(lang, MENU_HISTORY["uz"]),
-            lang_label,
+            _btn(MENU_BALANCE.get(lang, MENU_BALANCE["uz"]), BTN_BLUE),
+            _btn(MENU_PROFIL.get(lang, MENU_PROFIL["uz"]), BTN_BLUE),
         ],
         [
-            MENU_REFERRAL.get(lang, MENU_REFERRAL["uz"]),
-            MENU_REFERRAL_STATS.get(lang, MENU_REFERRAL_STATS["uz"]),
+            _btn(MENU_BUYURMALAR.get(lang, MENU_BUYURMALAR["uz"]), BTN_RED),
+            _btn(MENU_CONTACT.get(lang, MENU_CONTACT["uz"]), BTN_RED),
         ],
-        [MENU_CONTACT.get(lang, MENU_CONTACT["uz"])],
     ]
     if is_admin:
-        keys.append([MENU_ADMIN.get(lang, MENU_ADMIN["uz"])])
+        keys.append([_btn(MENU_ADMIN.get(lang, MENU_ADMIN["uz"]), BTN_RED)])
 
     return ReplyKeyboardMarkup(keys, resize_keyboard=True)
 
 
 def admin_main_keyboard() -> ReplyKeyboardMarkup:
-    """Admin asosiy menyusi — O'zbekchada qoladi"""
+    """Admin asosiy menyusi — mantiqiy ranglar bilan."""
     return ReplyKeyboardMarkup(
         [
-            ["📊 Statistika", "➖ Balans ➕"],
-            ["📢 Kanallar", "🌍 Davlatlar"],
-            ["💳 Karta sozlash", "📨 Ommaviy xabar"],
-            ["🎁 Promokodlar", "👮‍♂️ Adminlar"],
-            [SEARCH["uz"], "💾 Zahira nusxa"],
-            ["👥 Referral statistika"],
-            ["🔙 Bosh menyuga"],
+            # Ko'rish/tahlil — ko'k
+            [_btn("📊 Statistika", BTN_BLUE), _btn("📢 Xabar va adminlar", BTN_BLUE)],
+            # Sotuv/xizmatlar — yashil
+            [_btn(MENU_NAKRUTKA["uz"], BTN_GREEN), _btn("🌍 Davlatlar", BTN_GREEN)],
+            # Bonus va pul — yashil
+            [_btn(ADMIN_PROMO_REFERRAL["uz"], BTN_GREEN), _btn("➖ Balans ➕", BTN_GREEN)],
+            # Sozlash/qidiruv — ko'k
+            [_btn(ADMIN_KARTA_KANALLAR["uz"], BTN_BLUE), _btn(SEARCH["uz"], BTN_BLUE)],
+            # Xavfli/o'chirish — qizil
+            [_btn("💾 Zahira nusxa", BTN_RED)],
+            # Orqaga — qizil
+            [_btn("🔙 Bosh menyuga", BTN_RED)],
         ],
         resize_keyboard=True
     )
@@ -107,11 +135,11 @@ def back_to_main_keyboard(lang: str = "uz") -> ReplyKeyboardMarkup:
 
 
 def cancel_keyboard(lang: str = "uz") -> ReplyKeyboardMarkup:
-    """Bekor qilish tugmasi"""
+    """Bekor qilish tugmasi (amalinga bekor yoki tugagunicha ko'rinib turadi)"""
     return ReplyKeyboardMarkup(
         [[MENU_CANCEL.get(lang, MENU_CANCEL["uz"])]],
         resize_keyboard=True,
-        one_time_keyboard=True
+        one_time_keyboard=False,
     )
 
 
@@ -156,3 +184,31 @@ def paginated_keyboard(
         buttons.append([InlineKeyboardButton("🔙", callback_data=back_callback)])
 
     return InlineKeyboardMarkup(buttons)
+
+
+def smm_main_keyboard(lang: str = "uz") -> InlineKeyboardMarkup:
+    """Nakrutka asosiy menyusi — barcha mavjud platformalar"""
+    def btn(key):
+        return InlineKeyboardButton(
+            SMM_PLATFORMS[key].get(lang, SMM_PLATFORMS[key]["uz"]),
+            callback_data=f"smm_platform_{key}",
+        )
+    return InlineKeyboardMarkup([
+        [btn("telegram"), btn("instagram")],
+        [btn("whatsapp"), btn("facebook")],
+        [btn("tiktok"), btn("youtube")],
+        [btn("twitter"), btn("discord")],
+        [btn("vk"), btn("spotify")],
+        [btn("linkedin"), btn("web")],
+        [btn("android")],
+        [InlineKeyboardButton(
+            NAKRUTKA_ORDERS_BTN.get(lang, NAKRUTKA_ORDERS_BTN["uz"]),
+            callback_data="smm_orders_0",
+        )],
+    ])
+
+
+def smm_back_keyboard(lang: str = "uz") -> InlineKeyboardMarkup:
+    """Orqaga qaytish tugmasi"""
+    return InlineKeyboardMarkup([[InlineKeyboardButton(NAKRUTKA_BACK_BTN.get(lang, NAKRUTKA_BACK_BTN["uz"]), callback_data="smm_back_to_main")]])
+

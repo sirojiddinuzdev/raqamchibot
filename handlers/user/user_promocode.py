@@ -8,6 +8,13 @@ from handlers.user.user_core import _get_lang
 async def user_promo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.effective_user.id
     lang = await _get_lang(user_id)
+    for key in (
+        "adm_action", "support_waiting", "awaiting_deposit_amount",
+        "user_search_active", "awaiting_search",
+    ):
+        context.user_data.pop(key, None)
+    context.user_data["smm_waiting_link"] = False
+    context.user_data["smm_waiting_quantity"] = False
     context.user_data["user_action"] = "use_promo"
     message = update.message or update.callback_query.message
     if update.callback_query:

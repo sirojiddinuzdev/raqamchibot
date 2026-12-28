@@ -2,6 +2,8 @@
 Raqamchi Bot — Asosiy fayl
 Python-telegram-bot v22 (PTB) kutubxonasi
 """
+import asyncio
+import html
 import logging
 import io
 import math
@@ -31,10 +33,17 @@ from handlers.user import (
     chat_join_request_handler,
     back_to_main_handler,
     my_balance_handler,
+    my_balance_callback,
     history_handler,
     contact_admin_handler,
     referral_link_handler,
     referral_stats_handler,
+    my_orders_handler,
+    my_orders_callback,
+    profile_handler,
+    profile_lang_callback,
+    profile_refstats_callback,
+    profile_back_callback,
     deposit_handler,
     buy_number_handler,
     country_page_callback,
@@ -48,10 +57,25 @@ from handlers.user import (
     cancel_deposit_callback,
     start_deposit_callback,
     deposit_check_handler,
+    # SMM handlers
+    smm_start_handler,
+    smm_back_to_main_callback,
+    smm_platform_callback,
+    smm_service_callback,
+    smm_service_page_callback,
+    smm_confirm_order_callback,
+    smm_cancel_callback,
+    smm_link_text_handler,
+    smm_quantity_text_handler,
+    smm_orders_callback,
+    smm_order_detail_callback,
+    smm_order_refresh_callback,
+    smm_order_watch_job,
 )
 from handlers.user.user_promocode import user_promo_handler
 from handlers.qidiruv import (
     search_menu_handler,
+    search_menu_callback,
     user_search_text_handler,
     admin_search_edit_callback,
     admin_search_delete_callback,
@@ -98,6 +122,24 @@ from handlers.admin import (
     adm_download_backup_callback,
     adm_restore_backup_callback,
     adm_receive_db_document_handler,
+    admin_smm_callback_handler,
+    admin_smm_panel_message,
+    admin_smm_setprice_text,
+    admin_smm_check_order_text,
+    broadcast_confirm_callback,
+    broadcast_cancel_callback,
+    adm_menu_pay_handler,
+    adm_menu_bonus_handler,
+    adm_menu_msg_handler,
+    adm_menu_action_callback,
+)
+from handlers.admin.admin_text_handler import (
+    support_reply_callback,
+    support_reply_cancel_callback,
+)
+from handlers.user.user_support import (
+    support_write_callback,
+    support_back_callback,
 )
 from handlers.admin.admin_promocodes import (
     adm_promocodes_handler,
@@ -125,6 +167,60 @@ spider = SpiderAPI(SPIDER_API_KEY)
 
 async def admin_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await admin_panel(update, context)
+
+
+async def nakrutka_menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """'📈 Nakrutka' reply tugmasi: admin panelda admin SMM paneli, aks holda user oqimi."""
+    from handlers.admin.admin_core import is_admin
+    user_id = update.effective_user.id
+    if await is_admin(user_id) and context.user_data.get("admin_panel"):
+        await admin_smm_panel_message(update, context)
+        return
+    await smm_start_handler(update, context)
+
+
+# Menyu tugmasi bosilganda yarim qolgan matn kiritish holatlarini tozalash
+async def _smm_flow_reset_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.effective_user or not update.message:
+        return
+    text = update.message.text or ""
+    from strings import (
+        MENU_BUY, MENU_BALANCE, MENU_HISTORY, MENU_CONTACT, MENU_REFERRAL,
+        MENU_REFERRAL_STATS, MENU_PROFIL, MENU_BUYURMALAR, MENU_NAKRUTKA,
+        MENU_BACK, MENU_CANCEL, MENU_ADMIN, MENU_PROMO, SEARCH, LANG_BTN,
+    )
+    cancel_texts = set(MENU_CANCEL.values())
+    if text in cancel_texts:
+        return  # Bekor qilishni universal_text_handler to'liq boshqaradi
+
+    labels = set()
+    for mapping in (MENU_BUY, MENU_BALANCE, MENU_HISTORY, MENU_CONTACT,
+                    MENU_REFERRAL, MENU_REFERRAL_STATS, MENU_PROFIL,
+                    MENU_BUYURMALAR, MENU_NAKRUTKA, MENU_BACK, MENU_ADMIN,
+                    MENU_PROMO, SEARCH, LANG_BTN):
+        labels.update(mapping.values())
+    labels.update({
+        "💳 Hisobni to'ldirish", "Top up balance", "Пополнить баланс",
+        "📊 Statistika", "➖ Balans ➕", "🌍 Davlatlar", "💾 Zahira nusxa",
+        "📡 Obuna va to'lov", "🎁 Bonus va referral", "📢 Xabar va adminlar",
+        "👥 Foydalanuvchilar", "📢 Kanallar", "💳 Karta sozlash", "📨 Ommaviy xabar",
+        "👮‍♂️ Adminlar", "🎁 Promokodlar", "💸 Balans qo'shish", "💸 Balans ayirish",
+        "👥 Referral statistika",
+    })
+    if text not in labels:
+        return
+
+    for key in (
+        "support_waiting", "adm_action", "user_action",
+        "awaiting_deposit_amount", "user_search_active",
+        "awaiting_search", "admin_search_active",
+        "country_search_origin", "country_selection_mode",
+    ):
+        context.user_data.pop(key, None)
+
+    if any(k.startswith("smm_") for k in context.user_data.keys()):
+        from handlers.user.user_smm import _clear_smm_data
+        _clear_smm_data(context)
 
 
 async def broadcast_command_handler(
@@ -163,7 +259,10 @@ async def universal_text_handler(update: Update, context: ContextTypes.DEFAULT_T
     # Bekor qilishni faol oqimlar matnni o'z inputi deb qabul qilishidan oldin
     # boshqaramiz. Admin oqimida esa maxsus tozalash va navigatsiya saqlanadi.
     if text in CANCEL_TEXTS:
-        if await is_admin(user_id):
+        if await is_admin(user_id) and context.user_data.get("adm_action"):
+            from handlers.admin import cancel_admin_flow
+            await cancel_admin_flow(update, context)
+        elif context.user_data.get("admin_search_active"):
             from handlers.admin import cancel_admin_flow
             await cancel_admin_flow(update, context)
         else:
@@ -218,6 +317,23 @@ async def universal_text_handler(update: Update, context: ContextTypes.DEFAULT_T
     if user_action == "use_promo":
         from handlers.user.user_promocode import user_promo_text_handler
         await user_promo_text_handler(update, context)
+        return
+
+    # SMM nakrutka — link yoki miqdor kiritish
+    if context.user_data.get("smm_waiting_link"):
+        from handlers.user.user_smm import smm_link_text_handler
+        await smm_link_text_handler(update, context)
+        return
+
+    if context.user_data.get("smm_waiting_quantity"):
+        from handlers.user.user_smm import smm_quantity_text_handler
+        await smm_quantity_text_handler(update, context)
+        return
+
+    # Admin bilan bog'lanish — bot orqali xabar
+    if context.user_data.get("support_waiting"):
+        from handlers.user.user_support import support_message_text_handler
+        await support_message_text_handler(update, context)
         return
 
 
@@ -373,6 +489,83 @@ async def daily_country_price_sync_job(context: ContextTypes.DEFAULT_TYPE):
         logger.exception("Daily country original-price sync failed")
 
 
+async def daily_smm_price_sync_job(context: ContextTypes.DEFAULT_TYPE):
+    """SMM asl (API) narxlarini yangilaydi va adminlarga qisqa hisobot yuboradi."""
+    try:
+        from smm_api import get_api, get_service_unit_price, invalidate_services_cache
+
+        api = get_api()
+        if api is None or not getattr(api, "api_key", None):
+            logger.info("Skipping SMM price sync: API key is not configured")
+            return
+
+        invalidate_services_cache()
+        services = await asyncio.to_thread(api.get_services)
+        if not services:
+            raise RuntimeError("SMM API returned no services")
+
+        prices = {svc.service_id: get_service_unit_price(svc) for svc in services}
+        names = {svc.service_id: svc.name for svc in services}
+
+        changes = await db.sync_smm_original_prices(prices)
+        if not changes:
+            logger.info("SMM original prices are already up to date")
+            return
+
+        logger.info("SMM original prices synced, changed: %s", len(changes))
+
+        from handlers.admin.admin_core import get_all_admin_ids
+
+        admins = await get_all_admin_ids()
+        if not admins:
+            logger.error("SMM price changes were saved but no admins are configured")
+            return
+
+        markup = await db.get_smm_markup()
+
+        def _fmt(v):
+            return f"{v:,.2f}".rstrip("0").rstrip(".")
+
+        increases = [c for c in changes if c["old"] is not None and c["new"] > c["old"]]
+        decreases = [c for c in changes if c["old"] is not None and c["new"] < c["old"]]
+        increases.sort(key=lambda c: (c["new"] - c["old"]) / max(c["old"], 1e-9), reverse=True)
+
+        header = "🔄 <b>SMM asl narxlari yangilandi</b>\n\n"
+        header += (
+            f"📦 Jami xizmatlar: <b>{len(prices)}</b> ta\n"
+            f"✏️ O'zgargan: <b>{len(changes)}</b> ta\n"
+            f"  📈 Oshgan: {len(increases)} ta\n"
+            f"  📉 Tushgan: {len(decreases)} ta\n"
+            f"➕ Yangi: {len([c for c in changes if c['old'] is None])} ta\n"
+            f"ℹ️ Standart ustama: <b>{_fmt(markup)}%</b>\n"
+        )
+
+        if increases:
+            header += "\n🔝 <b>Eng ko'p oshgan 10 ta:</b>\n"
+            for change in increases[:10]:
+                sid = change["service_id"]
+                old_p, new_p = change["old"], change["new"]
+                pct = (new_p - old_p) / max(old_p, 1e-9) * 100
+                header += (
+                    f"• <code>{sid}</code> {html.escape((names.get(sid) or '')[:35])}: "
+                    f"{_fmt(old_p)} → <b>{_fmt(new_p)}</b> so'm (+{_fmt(pct)}%)\n"
+                )
+
+        for admin_id in admins:
+            try:
+                await context.bot.send_message(
+                    chat_id=admin_id,
+                    text=header,
+                    parse_mode="HTML",
+                )
+            except Exception:
+                logger.exception(
+                    "Failed to notify admin %s about SMM price changes", admin_id
+                )
+    except Exception:
+        logger.exception("Daily SMM original-price sync failed")
+
+
 async def post_init(application: Application):
     await db.init_db()
     logger.info("✅ Ma'lumotlar bazasi ishga tushdi")
@@ -385,6 +578,14 @@ async def post_init(application: Application):
     sync_time = time(hour=0, minute=1, tzinfo=ZoneInfo("Asia/Tashkent"))
     application.job_queue.run_daily(daily_country_price_sync_job, time=sync_time)
     logger.info("✅ Davlatlarning asl narxlarini API bilan sinxronlash (00:01) jadvalga qo'shildi")
+
+    smm_sync_time = time(hour=0, minute=3, tzinfo=ZoneInfo("Asia/Tashkent"))
+    application.job_queue.run_daily(daily_smm_price_sync_job, time=smm_sync_time)
+    logger.info("✅ SMM asl narxlarini API bilan sinxronlash (00:03) jadvalga qo'shildi")
+
+    # Nakrutka buyurtmalari holatini har 10 daqiqada tekshirish
+    application.job_queue.run_repeating(smm_order_watch_job, interval=600, first=60)
+    logger.info("✅ SMM buyurtma holati tekshiruvi (har 10 daqiqa) yoqildi")
 
     commands = [
         BotCommand("start", "Botni ishga tushirish"),
@@ -420,22 +621,38 @@ def main():
     app.add_handler(CommandHandler("start", start_handler))
     app.add_handler(CommandHandler("til", change_lang_handler))
     app.add_handler(CommandHandler("admin", contact_admin_handler))
+    app.add_handler(CommandHandler("nakrutka", smm_start_handler))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, _smm_flow_reset_handler), group=-1)
     app.add_handler(MessageHandler(filters.Regex("^(👨‍💻 Admin Panel|🔙 Orqaga)$"), admin_command))
 
     # ── Reply Keyboard matnlari (Foydalanuvchi) ──
     app.add_handler(ChatJoinRequestHandler(chat_join_request_handler))
 
     # ── Reply Keyboard matnlari (Foydalanuvchi) — 3 tilda ──
-    # Raqam sotib olish (uz/en/ru)
-    app.add_handler(MessageHandler(filters.Regex("^📱 (Raqam sotib olish|Buy Number|Купить номер)$"), buy_number_handler))
+    # Raqam olish (uz/en/ru)
+    app.add_handler(MessageHandler(filters.Regex(r"^📱 (Raqam olish|Raqam sotib olish|Buy Number|Купить номер)$"), buy_number_handler))
     # Hisobni to'ldirish
     app.add_handler(MessageHandler(filters.Regex("^💳 (Hisobni to'ldirish|Top up balance|Пополнить баланс)$"), deposit_handler))
     # Hisobim
-    app.add_handler(MessageHandler(filters.Regex("^💰 (Hisobim|My balance|Мой баланс)$"), my_balance_handler))
+    app.add_handler(MessageHandler(filters.Regex(r"^💰 (Hisobim|My balance|Мой баланс)$"), my_balance_handler))
+    app.add_handler(CallbackQueryHandler(my_balance_callback, pattern="^my_balance$"))
+    app.add_handler(CallbackQueryHandler(support_write_callback, pattern="^support_write$"))
+    app.add_handler(CallbackQueryHandler(support_back_callback, pattern="^support_back$"))
+    app.add_handler(CallbackQueryHandler(support_reply_callback, pattern=r"^support_reply_\d+$"))
+    app.add_handler(CallbackQueryHandler(support_reply_cancel_callback, pattern="^support_reply_cancel$"))
     # Xaridlar tarixi
     app.add_handler(MessageHandler(filters.Regex("^📜 (Tarix|History|История)$"), history_handler))
     # Admin bilan bog'lanish
-    app.add_handler(MessageHandler(filters.Regex("^📞"), contact_admin_handler))
+    # Buyurtmalarim (raqamlar + nakrutka) va Profil
+    app.add_handler(MessageHandler(
+        filters.Regex(r"^📦 (Buyurtmalarim|My Orders|Мои заказы)$"),
+        my_orders_handler,
+    ))
+    app.add_handler(MessageHandler(
+        filters.Regex(r"^👤 (Profil|Profile|Профиль)$"),
+        profile_handler,
+    ))
+    app.add_handler(MessageHandler(filters.Regex(r"^📞"), contact_admin_handler))
     # Bosh menyuga
     app.add_handler(MessageHandler(filters.Regex("^🔙 (Bosh menyuga|Back to menu|В главное меню)$"), back_to_main_handler))
     # Promokod
@@ -473,8 +690,17 @@ def main():
     app.add_handler(MessageHandler(filters.Regex("^💳 Karta sozlash$"), adm_set_card_handler))
     app.add_handler(MessageHandler(filters.Regex("^📨 Ommaviy xabar$"), adm_broadcast_handler))
     app.add_handler(MessageHandler(filters.Regex("^👮‍♂️ Adminlar$"), adm_admins_handler))
+    app.add_handler(MessageHandler(filters.Regex(
+        r"^📈 (Nakrutka|Promotion \(SMM\)|Накрутка)$"
+    ), nakrutka_menu_handler))
     app.add_handler(MessageHandler(filters.Regex("^💾 Zahira nusxa$"), adm_backup_handler))
     app.add_handler(MessageHandler(filters.Regex("^🎁 Promokodlar$"), adm_promocodes_handler))
+    # Birlashgan admin menyu tugmalari (inline "Amalni tanlang:")
+    app.add_handler(MessageHandler(filters.Regex(r"^📡 Obuna va to'lov$"), adm_menu_pay_handler))
+    app.add_handler(MessageHandler(filters.Regex(r"^🎁 Bonus va referral$"), adm_menu_bonus_handler))
+    app.add_handler(MessageHandler(filters.Regex(r"^📢 Xabar va adminlar$"), adm_menu_msg_handler))
+    app.add_handler(CallbackQueryHandler(adm_menu_action_callback, pattern=r"^adm_act_"))
+
 
     # ── Qolgan Inline Callback lar ──
     app.add_handler(CallbackQueryHandler(set_lang_callback, pattern=r"^set_lang_"))
@@ -495,10 +721,25 @@ def main():
     app.add_handler(CallbackQueryHandler(start_deposit_callback, pattern="^start_deposit$"))
     app.add_handler(CallbackQueryHandler(user_promo_handler, pattern="^start_promo$"))
     app.add_handler(CallbackQueryHandler(history_handler, pattern=r"^history_page_\d+$"))
+    app.add_handler(CallbackQueryHandler(my_orders_callback, pattern=r"^myord_(menu|smm_\d+|num_\d+)$"))
+    app.add_handler(CallbackQueryHandler(profile_lang_callback, pattern="^profile_lang$"))
+    app.add_handler(CallbackQueryHandler(profile_refstats_callback, pattern="^profile_refstats$"))
+    app.add_handler(CallbackQueryHandler(profile_back_callback, pattern="^profile_back$"))
+    app.add_handler(CallbackQueryHandler(search_menu_callback, pattern="^search_menu$"))
     app.add_handler(CallbackQueryHandler(
         adm_stats_period_callback, pattern=r"^stats_(today|7d|30d|all)$"
     ))
     app.add_handler(CallbackQueryHandler(adm_users_page_callback, pattern=r"^adm_users_page_\d+$"))
+    # SMM callback handlers
+    app.add_handler(CallbackQueryHandler(smm_platform_callback, pattern=r"^smm_platform_"))
+    app.add_handler(CallbackQueryHandler(smm_service_page_callback, pattern=r"^smm_page_"))
+    app.add_handler(CallbackQueryHandler(smm_service_callback, pattern=r"^smm_svc_\d+$"))
+    app.add_handler(CallbackQueryHandler(smm_confirm_order_callback, pattern="^smm_confirm_order$"))
+    app.add_handler(CallbackQueryHandler(smm_cancel_callback, pattern=r"^smm_cancel$"))
+    app.add_handler(CallbackQueryHandler(smm_back_to_main_callback, pattern=r"^smm_back_to_main$"))
+    app.add_handler(CallbackQueryHandler(smm_orders_callback, pattern=r"^smm_orders_\d+$"))
+    app.add_handler(CallbackQueryHandler(smm_order_refresh_callback, pattern=r"^smm_order_refresh_\d+$"))
+    app.add_handler(CallbackQueryHandler(smm_order_detail_callback, pattern=r"^smm_order_\d+$"))
 
     app.add_handler(CallbackQueryHandler(adm_add_balance_handler, pattern=r"^adm_add_bal_\d+$"))
     app.add_handler(CallbackQueryHandler(adm_sub_balance_handler, pattern=r"^adm_sub_bal_\d+$"))
@@ -534,7 +775,10 @@ def main():
     app.add_handler(CallbackQueryHandler(adm_add_admin_callback, pattern="^adm_add_admin$"))
     app.add_handler(CallbackQueryHandler(adm_remove_admin_callback, pattern="^adm_remove_admin$"))
     app.add_handler(CallbackQueryHandler(adm_del_admin_callback, pattern=r"^adm_del_adm_\d+$"))
-    
+    app.add_handler(CallbackQueryHandler(admin_smm_callback_handler, pattern=r"^admin_smm_"))
+
+    app.add_handler(CallbackQueryHandler(broadcast_confirm_callback, pattern="^broadcast_confirm$"))
+    app.add_handler(CallbackQueryHandler(broadcast_cancel_callback, pattern="^broadcast_cancel$"))
     app.add_handler(CallbackQueryHandler(adm_download_backup_callback, pattern="^adm_download_backup$"))
     app.add_handler(CallbackQueryHandler(adm_restore_backup_callback, pattern="^adm_restore_backup$"))
     

@@ -335,3 +335,17 @@ async def search_menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE
         await admin_search_handler(update, context)
         return
     await user_search_handler(update, context)
+
+
+async def search_menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Davlatlar ro'yxati ostidagi inline '🔍 Qidiruv' tugmasi."""
+    query = update.callback_query
+    await query.answer()
+    user_id = query.from_user.id
+    lang = await _get_lang(user_id)
+    context.user_data["awaiting_search"] = True
+    context.user_data["user_search_active"] = True
+    await query.message.reply_text(
+        s.SEARCH_PROMPT.get(lang, s.SEARCH_PROMPT["uz"]),
+        reply_markup=cancel_keyboard(lang),
+    )

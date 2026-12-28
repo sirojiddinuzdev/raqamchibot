@@ -1,4 +1,4 @@
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, LinkPreviewOptions
 from telegram.ext import ContextTypes
 
 import database as db
@@ -30,7 +30,12 @@ async def adm_admins_handler(update: Update, context: ContextTypes.DEFAULT_TYPE)
         [InlineKeyboardButton("➕ Admin qo'shish", callback_data="adm_add_admin")],
         [InlineKeyboardButton("➖ Adminni o'chirish", callback_data="adm_remove_admin")]
     ])
-    await update.message.reply_text(text, parse_mode="HTML", reply_markup=kbd)
+    await update.message.reply_text(
+        text,
+        parse_mode="HTML",
+        reply_markup=kbd,
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
+    )
 
 async def adm_add_admin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query

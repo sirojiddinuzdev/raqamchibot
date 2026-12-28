@@ -1,6 +1,6 @@
 import html
 
-from telegram import Update
+from telegram import LinkPreviewOptions, Update
 from telegram.ext import ContextTypes
 from psycopg.rows import dict_row
 
@@ -84,16 +84,21 @@ async def adm_referral_stats_handler(
         "🔝 <b>Eng ko'p odam taklif qilgan Top 10:</b>\n"
         + ("\n".join(lines) if lines else "Hozircha referral yo'q.")
     )
-    await update.message.reply_text(text, parse_mode="HTML")
+    await update.message.reply_text(
+        text,
+        parse_mode="HTML",
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
+    )
 
 
 async def adm_broadcast_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """📢 Xabar yuborish"""
+    """📋 Ommaviy xabarni yuborish — xabarni qabul qilib, tasdiqlash so'raydi"""
     user_id = update.effective_user.id
     if not await is_admin(user_id):
         return
 
     context.user_data["adm_action"] = "broadcast"
+    context.user_data.pop("broadcast_draft", None)
     await update.message.reply_text(
         "📝 Hamma foydalanuvchilarga yuboriladigan xabarni kiriting (Rasm yoki matn):",
         reply_markup=cancel_keyboard()

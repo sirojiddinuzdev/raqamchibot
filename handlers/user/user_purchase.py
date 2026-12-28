@@ -2,7 +2,7 @@ import html
 import logging
 from datetime import datetime, timedelta, timezone
 
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, LinkPreviewOptions
 from telegram.error import BadRequest
 from telegram.ext import ContextTypes, JobQueue
 
@@ -11,7 +11,7 @@ from helpers import main_menu_keyboard, paginated_keyboard
 from countries import get_country_name
 from spider_api import SpiderAPI
 from config import LOG_CHANNEL, SPIDER_API_KEY
-from handlers.user.user_core import ensure_subscribed, _get_lang
+from handlers.user.user_core import ensure_subscribed, ensure_subscribed_callback, _get_lang
 from handlers.admin.admin_core import is_admin
 import strings as s
 
@@ -140,6 +140,7 @@ async def _publish_purchase_receipt(
             chat_id=LOG_CHANNEL,
             text=log_text,
             parse_mode="HTML",
+            link_preview_options=LinkPreviewOptions(is_disabled=True),
         )
     except Exception:
         await db.release_purchase_receipt(purchase_id)
@@ -223,11 +224,16 @@ def _country_keyboard(items: list[tuple[str, str]], page: int, lang: str) -> Inl
             s.BUY_TOP_CHEAP_BTN.get(lang, s.BUY_TOP_CHEAP_BTN["uz"]),
             callback_data="top_cheap_countries",
         )])
+    # Doimiy qidiruv tugmasi — har sahifada, sahifalash tugmalari ostida
+    buttons.append([InlineKeyboardButton(
+        s.SEARCH.get(lang, s.SEARCH["uz"]),
+        callback_data="search_menu",
+    )])
     return InlineKeyboardMarkup(buttons)
 
 
 async def buy_number_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if not await ensure_subscribed(update, context):
+    if not await ensure_subscribed(update, context, action="buy_number"):
         return
 
     user_id = update.effective_user.id
@@ -305,8 +311,11 @@ async def top_10_countries_handler(update: Update, context: ContextTypes.DEFAULT
 
 async def select_country_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
-    await query.answer()
     country_code = query.data.replace("select_country_", "")
+
+    if not await ensure_subscribed_callback(update, context):
+        return
+    await query.answer()
 
     user_id = query.from_user.id
     lang = await _get_lang(user_id)
@@ -383,6 +392,8 @@ async def cancel_buy_callback(update: Update, context: ContextTypes.DEFAULT_TYPE
 
 async def confirm_buy_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
+    if not await ensure_subscribed_callback(update, context):
+        return
     await query.answer()
 
     user_id = query.from_user.id

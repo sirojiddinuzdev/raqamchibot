@@ -1,7 +1,7 @@
 import html
 import logging
 
-from telegram import Update, InlineKeyboardMarkup, InlineKeyboardButton, CopyTextButton
+from telegram import Update, InlineKeyboardMarkup, InlineKeyboardButton, CopyTextButton, LinkPreviewOptions
 from telegram.ext import ContextTypes
 
 import database as db
@@ -31,8 +31,13 @@ async def _request_deposit_amount(update: Update, context: ContextTypes.DEFAULT_
     user_id = update.effective_user.id
     lang = await _get_lang(user_id)
     message = update.message or update.callback_query.message
-    context.user_data.pop("awaiting_search", None)
-    context.user_data.pop("user_search_active", None)
+    for key in (
+        "awaiting_search", "user_search_active", "adm_action",
+        "support_waiting", "user_action",
+    ):
+        context.user_data.pop(key, None)
+    context.user_data["smm_waiting_link"] = False
+    context.user_data["smm_waiting_quantity"] = False
 
     card_number = await db.get_setting("card_number")
     if not card_number:
@@ -78,7 +83,8 @@ async def start_deposit_process(update: Update, context: ContextTypes.DEFAULT_TY
                 await context.bot.send_message(
                     chat_id=chat_id,
                     text=s.DEPOSIT_TIMEOUT.get(lang_, s.DEPOSIT_TIMEOUT["uz"]),
-                    reply_markup=main_menu_keyboard(is_admin_flag, lang_)
+                    reply_markup=main_menu_keyboard(is_admin_flag, lang_),
+                    link_preview_options=LinkPreviewOptions(is_disabled=True),
                 )
             except Exception:
                 pass
@@ -115,7 +121,8 @@ async def cancel_deposit_callback(update: Update, context: ContextTypes.DEFAULT_
         chat_id=update.effective_chat.id,
         text=s.MAIN_MENU_TEXT.get(lang, s.MAIN_MENU_TEXT["uz"]).format(balance="—", user_id=user_id),
         parse_mode="HTML",
-        reply_markup=main_menu_keyboard(await is_admin(user_id), lang)
+        reply_markup=main_menu_keyboard(await is_admin(user_id), lang),
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
     )
 
 
